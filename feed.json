@@ -9,5 +9,17 @@
         "name": "Sydney Jordan"
     },
     "items": [
+        {
+            "id": "https://syddoesdesign.com/test-project/",
+            "url": "https://syddoesdesign.com/test-project/",
+            "title": "Test Project",
+            "author": {
+                "name": "Sydney Jordan"
+            },
+            "tags": [
+            ],
+            "date_published": "2026-12-10T13:39:54-08:00",
+            "date_modified": "2026-12-10T13:39:54-08:00"
+        }
     ]
 }
