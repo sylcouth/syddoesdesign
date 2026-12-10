@@ -1,0 +1,3 @@
+User-agent: *
+Disallow:
+Sitemap: https://syddoesdesign.com/sitemap.xml
