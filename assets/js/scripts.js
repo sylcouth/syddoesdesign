@@ -54,6 +54,90 @@
         });
     }
 
+    /* ---------- Layout fits (re-run when fonts load and on resize) ---------- */
+    var root = document.documentElement;
+    var header = document.querySelector('.site-header');
+    var introText = document.querySelector('.intro__text');
+    var introBold = document.querySelector('.intro__title-bold');
+    var work = document.querySelector('.work');
+    var workScreen = work && work.querySelector('.stage__screen');
+
+    /* A zero-height inline box sits on the text baseline: used to line up baselines */
+    var marker = function (parent) {
+        var m = document.createElement('span');
+        m.setAttribute('aria-hidden', 'true');
+        m.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline;';
+        parent.appendChild(m);
+        return m;
+    };
+    var boldMark = introBold ? marker(introBold) : null;
+    var textMark = null;
+    if (introText) {
+        var lastBlock = introText.lastElementChild || introText;
+        while (lastBlock.lastElementChild && !/^(BR|IMG)$/.test(lastBlock.lastElementChild.tagName)) {
+            lastBlock = lastBlock.lastElementChild;
+        }
+        textMark = marker(lastBlock);
+    }
+
+    /* The paragraph's last line ends on the baseline of the second heading line ("CONNECTS") */
+    var fitIntro = function () {
+        if (!introText || !boldMark || !textMark) { return; }
+        introText.style.fontSize = '';
+        if (!window.matchMedia('(min-width: 901px)').matches) { return; } /* stacked layout on small screens */
+        var target = boldMark.getBoundingClientRect().top;
+        var full = parseFloat(getComputedStyle(introText).fontSize);
+        var ends = function (size) {
+            introText.style.fontSize = size + 'px';
+            return textMark.getBoundingClientRect().top;
+        };
+        if (ends(full) <= target + 1) { introText.style.fontSize = ''; return; }
+        var lo = full * .55, hi = full;
+        for (var i = 0; i < 14; i++) {
+            var mid = (lo + hi) / 2;
+            if (ends(mid) <= target + 1) { lo = mid; } else { hi = mid; }
+        }
+        introText.style.fontSize = (Math.floor(lo * 100) / 100) + 'px';
+    };
+
+    /* Dot grid: centred so both sides match; the 2nd dot in from each side is exposed as --dot-inset */
+    var fitDots = function () {
+        if (!document.body.classList.contains('has-dot-grid')) { return; }
+        var tile = 3.0625 * parseFloat(getComputedStyle(root).fontSize);
+        var width = root.clientWidth;
+        var first = (width % tile) / 2;
+        if (first < tile / 4) { first += tile / 2; }
+        /* The dot sits in the middle of its tile */
+        document.body.style.backgroundPosition = (first - tile / 2) + 'px 0';
+        root.style.setProperty('--dot-inset', (first + tile) + 'px');
+    };
+
+    /* Featured work: title, preview screen and the 4 buttons fit on one screen below the top bar */
+    var fitWork = function () {
+        if (header) { root.style.setProperty('--header-h', header.offsetHeight + 'px'); }
+        if (!work || !workScreen) { return; }
+        workScreen.style.height = '';
+        if (!window.matchMedia('(min-width: 901px)').matches) { return; }
+        var natural = workScreen.offsetHeight;
+        var stageTop = work.querySelector('.section-title') || workScreen;
+        var cards = work.querySelector('.cards--home');
+        var bottomEl = cards && cards.offsetHeight ? cards : workScreen;
+        var used = bottomEl.getBoundingClientRect().bottom - stageTop.getBoundingClientRect().top;
+        var available = window.innerHeight - (header ? header.offsetHeight : 0) - 24;
+        var height = natural - Math.max(0, used - available);
+        workScreen.style.height = Math.max(natural * .45, Math.min(natural, height)) + 'px';
+    };
+
+    var fitLayout = function () { fitDots(); fitIntro(); fitWork(); };
+    fitLayout();
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fitLayout); }
+    window.addEventListener('load', fitLayout);
+    var layoutTimer;
+    window.addEventListener('resize', function () {
+        clearTimeout(layoutTimer);
+        layoutTimer = setTimeout(fitLayout, 100);
+    });
+
     /* ---------- Video player (YouTube, Vimeo or a direct file) ---------- */
     var embedFor = function (url) {
         var m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/)|youtu\.be\/)([\w-]{6,})/i);
