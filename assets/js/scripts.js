@@ -176,24 +176,55 @@
         textMark = marker(lastBlock);
     }
 
+    /* The tops of the letters in "DESIGN THAT" and in the paragraph's first line line up exactly.
+       Measured from the real font in the browser (canvas ink height above each baseline). */
+    var introLight = document.querySelector('.intro__title-light');
+    var lightMark = introLight ? marker(introLight) : null;
+    var firstBlock = introText ? (introText.querySelector('p') || introText) : null;
+    var firstMark = null;
+    if (firstBlock) {
+        firstMark = document.createElement('span');
+        firstMark.setAttribute('aria-hidden', 'true');
+        firstMark.style.cssText = 'display:inline-block;width:0;height:0;vertical-align:baseline;';
+        firstBlock.insertBefore(firstMark, firstBlock.firstChild);
+    }
+    var inkCanvas = document.createElement('canvas').getContext('2d');
+    var inkAscent = function (el, text) {
+        var c = getComputedStyle(el);
+        inkCanvas.font = c.fontWeight + ' ' + c.fontSize + ' ' + c.fontFamily;
+        if (c.textTransform === 'uppercase') { text = text.toUpperCase(); }
+        return inkCanvas.measureText(text).actualBoundingBoxAscent || 0;
+    };
+    var alignIntroTop = function () {
+        if (!introText || !lightMark || !firstMark) { return; }
+        introText.style.position = 'relative';
+        introText.style.top = '0px';
+        var titleTop = lightMark.getBoundingClientRect().top - inkAscent(introLight, introLight.textContent.trim());
+        var textTop = firstMark.getBoundingClientRect().top - inkAscent(firstBlock, firstBlock.textContent.trim().slice(0, 60));
+        introText.style.top = (titleTop - textTop) + 'px';
+    };
+
     /* The paragraph's last line ends on the baseline of the second heading line ("CONNECTS") */
     var fitIntro = function () {
         if (!introText || !boldMark || !textMark) { return; }
         introText.style.fontSize = '';
+        introText.style.top = '';
         if (!window.matchMedia('(min-width: 901px)').matches) { return; } /* stacked layout on small screens */
         var target = boldMark.getBoundingClientRect().top;
         var full = parseFloat(getComputedStyle(introText).fontSize);
         var ends = function (size) {
             introText.style.fontSize = size + 'px';
+            alignIntroTop();
             return textMark.getBoundingClientRect().top;
         };
-        if (ends(full) <= target + 1) { introText.style.fontSize = ''; return; }
+        if (ends(full) <= target + 1) { introText.style.fontSize = ''; alignIntroTop(); return; }
         var lo = full * .55, hi = full;
         for (var i = 0; i < 14; i++) {
             var mid = (lo + hi) / 2;
             if (ends(mid) <= target + 1) { lo = mid; } else { hi = mid; }
         }
         introText.style.fontSize = (Math.floor(lo * 100) / 100) + 'px';
+        alignIntroTop();
     };
 
     /* Dot grid: centred so both sides match; the 2nd dot in from each side is exposed as --dot-inset */

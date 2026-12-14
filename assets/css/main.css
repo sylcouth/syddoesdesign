@@ -501,13 +501,13 @@ html { scroll-padding-top: var(--header-h, 4rem); }
 .listing__desc { max-width: 42rem; color: var(--c-muted); }
 .listing__image { margin: 0 0 2rem; }
 .listing__avatar { width: 6rem; height: 6rem; border-radius: 50%; object-fit: cover; margin-bottom: 1rem; }
-figcaption { margin-top: .6rem; font-size: .95rem; font-style: oblique 10deg; font-weight: 300; }
+figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weight: 300; }
 
 /* Small italic captions ("Promotional Video", "Sticker Mockup") */
 .caption, .entry p.caption {
     display: block;
     margin: .55rem 0 0;
-    font-family: var(--f-body); font-style: oblique 10deg; font-weight: 300; font-stretch: 100%;
+    font-family: var(--f-body); font-style: italic; font-weight: 300; font-stretch: 100%;
     font-size: clamp(.95rem, .85rem + .3vw, 1.125rem); letter-spacing: .01em;
 }
 .caption--right, .entry p.caption--right { text-align: right; }
@@ -712,11 +712,11 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: oblique 10deg; fo
 .cv-row:first-child { border-top-color: var(--c-accent); }
 .cv-row:last-child { border-bottom: 1px solid var(--c-accent); }
 .cv-row__title { color: var(--c-accent); font-weight: 700; }
-.cv-row__org em { font-style: oblique 10deg; font-weight: 200; }
+.cv-row__org em { font-style: italic; font-weight: 200; }
 .cv-row__date { text-align: right; white-space: nowrap; }
 .resume-note {
     margin-block: clamp(5rem, 13vw, 10.4rem) 0;
-    text-align: center; font-style: oblique 10deg; font-stretch: 100%;
+    text-align: center; font-style: italic; font-stretch: 100%;
     font-size: clamp(1.05rem, .85rem + .65vw, 1.56rem);
 }
 /* Contact details at 75% of their original size */
@@ -1021,12 +1021,12 @@ body.has-adobe-fonts { letter-spacing: 0; }
 .has-adobe-fonts :is(.project-details dt, .project-nav__label) { font-weight: 200; } /* Goodland ExtraLight */
 .has-adobe-fonts .project-details dd { font-weight: 500; }
 .has-adobe-fonts .project-nav__title { font-weight: 400; }
-.has-adobe-fonts :is(.caption, .entry p.caption) { font-weight: 300; font-style: oblique 10deg; } /* Goodland Light Italic */
+.has-adobe-fonts :is(.caption, .entry p.caption) { font-weight: 300; } /* Goodland Light, slanted below */
 .has-adobe-fonts .cv-row__title { font-weight: 700; }
 .has-adobe-fonts .cv-row__org { font-weight: 400; }
-.has-adobe-fonts .cv-row__org em { font-weight: 200; font-style: oblique 10deg; }  /* Goodland ExtraLight Italic */
+.has-adobe-fonts .cv-row__org em { font-weight: 200; }  /* Goodland ExtraLight, slanted below */
 .has-adobe-fonts .cv-row__date { font-weight: 400; }
-.has-adobe-fonts .resume-note { font-weight: 400; font-style: oblique 10deg; }     /* Goodland Italic */
+.has-adobe-fonts .resume-note { font-weight: 400; }     /* Goodland Regular, slanted below */
 .has-adobe-fonts :is(.site-header__logo, .site-nav__list a, .site-nav__list span, .scroll-cue, .site-footer__inner) { font-weight: 400; } /* Nitti Typewriter Normal */
 
 @media (min-width: 1024px) {
@@ -1083,4 +1083,12 @@ main:has(.entry--project > .columns + p.caption:last-child):has(.entry--project 
 /* Adobe fonts: Goodland Variable has a width axis. Keep it at full width everywhere
    (87.5% widths above are only for the look-alike fallback font). */
 .has-adobe-fonts, .has-adobe-fonts * { font-stretch: 100% !important; }
-.has-adobe-fonts :is(em, i) { font-style: oblique 10deg; }
+/* Goodland Variable's slant axis: upright everywhere (its default leans), and slanted only
+   where the design uses italics. The slant comes from the font itself, so the browser never fakes it. */
+.has-adobe-fonts, .has-adobe-fonts * { font-variation-settings: "slnt" 0, "wdth" 100; }
+.has-adobe-fonts :is(figcaption, .caption, .entry p.caption, .cv-row__org em, .resume-note, em, i),
+.has-adobe-fonts :is(figcaption, .caption, .cv-row__org em, .resume-note, em, i) * { font-style: normal; font-variation-settings: "slnt" 10, "wdth" 100; }
+/* "CONNECTS" and the About Me button sit 7px higher (side-by-side layout) */
+@media (min-width: 901px) {
+    .intro__title-bold, .intro__heading .btn-pill { position: relative; top: -.4375rem; }
+}
