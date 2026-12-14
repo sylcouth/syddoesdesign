@@ -216,6 +216,9 @@ html { scroll-padding-top: var(--header-h, 4rem); }
     text-align: center;
 }
 .hero__title .js-fit-text { display: inline-block; }
+/* Scrambling hero title: always one line; characters mid-scramble are grey */
+.hero__title.js-scramble { white-space: pre !important; }
+.hero__dud { color: var(--c-muted); }
 .scroll-cue {
     position: relative; z-index: 1;
     display: flex; flex-direction: column; align-items: center; gap: .35rem;
@@ -534,7 +537,7 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
     font-size: clamp(2.1rem, .9rem + 6.4vw, 6.25rem);
     line-height: 1.15; letter-spacing: 0; text-transform: uppercase;
 }
-.project-row__tags { margin: 0; font-size: clamp(.9rem, .75rem + .5vw, 1.375rem); font-stretch: 100%; letter-spacing: .02em; }
+.project-row__tags { position: relative; top: -.9375rem; /* 15px higher */ margin: 0; font-size: clamp(.9rem, .75rem + .5vw, 1.375rem); font-stretch: 100%; letter-spacing: .02em; }
 .project-row__cta {
     margin-top: auto; align-self: flex-end;
     display: inline-flex; align-items: center; gap: .45rem;
@@ -589,7 +592,7 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
 .project-details dt { font-size: .94rem; font-weight: 200; font-stretch: 100%; letter-spacing: .02em; }
 .project-details dd { margin: .2rem 0 0; color: var(--c-accent); font-size: .875rem; font-weight: 500; font-stretch: 100%; letter-spacing: .02em; }
 
-/* Ring of images to the right of the title. Rotating it is a later step. */
+/* Ring of images to the right of the title. It turns slowly; drag an image to spin it faster or backwards. */
 .orbit {
     --orbit-r: 15.9688rem;
     position: absolute;
@@ -603,8 +606,15 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
     position: absolute; left: 50%; top: 50%;
     width: 12.125rem; height: 8.9375rem; margin: -4.4688rem 0 0 -6.0625rem;
     object-fit: cover; border-radius: 3px; background: #111;
-    transform: rotate(var(--a)) translate(var(--orbit-r)) rotate(calc(-1 * var(--a)));
+    transform: rotate(var(--a)) translate(var(--orbit-r)) rotate(calc(-1 * var(--a))) scale(var(--pop));
+    pointer-events: auto; cursor: grab;
+    -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
+    touch-action: pan-y;
+    transition: --pop .35s var(--ease), box-shadow .35s var(--ease);
 }
+@property --pop { syntax: '<number>'; inherits: false; initial-value: 1; }
+.orbit__item:hover { --pop: 1.12; z-index: 2; box-shadow: 0 .75rem 2rem rgba(0, 0, 0, .6); }
+.orbit.is-dragging .orbit__item { cursor: grabbing; }
 /* Even spacing: the images are spread at equal angles around the whole ring,
    starting from the far left point. --n is how many images there are. */
 .orbit__ring { --n: 1; }
@@ -614,7 +624,7 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
 .orbit__ring:has(> .orbit__item:nth-child(5)) { --n: 5; }
 .orbit__ring:has(> .orbit__item:nth-child(6)) { --n: 6; }
 .orbit__ring:has(> .orbit__item:nth-child(7)) { --n: 7; }
-.orbit__item { --a: calc(180deg + var(--i, 0) * 360deg / var(--n)); }
+.orbit__item { --a: calc(180deg + var(--i, 0) * 360deg / var(--n) + var(--spin, 0deg)); }
 .orbit__item:nth-child(2) { --i: 1; }
 .orbit__item:nth-child(3) { --i: 2; }
 .orbit__item:nth-child(4) { --i: 3; }
@@ -704,6 +714,9 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
     text-align: center; font-style: italic; font-stretch: 100%;
     font-size: clamp(1.05rem, .85rem + .65vw, 1.56rem);
 }
+/* Contact details at 75% of their original size */
+.contact__pretitle, .contact__title, .contact__body { zoom: .75; }
+.contact--page .contact__body { max-width: calc(50.75rem / .75); } /* the details keep their right edge */
 .page--about .contact { padding-top: clamp(5rem, 16vw, 13rem); }
 
 /* ---------- Contact page ---------- */

@@ -27,16 +27,40 @@
     var exact = function () {
         return document.body.classList.contains('has-adobe-fonts') && window.matchMedia('(min-width: 1024px)').matches;
     };
+    /* Width of a line of text in the title's font at 100px */
+    var widthAt100 = function (title, text) {
+        var probe = document.createElement('span');
+        probe.setAttribute('aria-hidden', 'true');
+        probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font-size:100px;left:-9999px;top:0;';
+        probe.textContent = text;
+        title.appendChild(probe);
+        var w = probe.getBoundingClientRect().width;
+        title.removeChild(probe);
+        return w;
+    };
     var fit = function () {
         var small = window.matchMedia('(max-width: 640px)').matches;
         fitEls.forEach(function (span) {
             var title = span.parentElement;
-            if (small) { title.style.fontSize = ''; return; } /* CSS wraps it onto two lines */
-            /* With the Adobe fonts on a laptop/desktop, CSS uses the exact Figma size instead */
-            if (exact()) { title.style.fontSize = ''; return; }
+            var lines = title._scrambleLines;
+            title.style.fontSize = '';
+            /* Small screens: CSS wraps a still title onto two lines. A scrambling title stays on one line and shrinks to fit. */
+            if (small && !lines) { return; }
             var box = title.parentElement;
             var style = getComputedStyle(box);
             var available = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+            if (lines) {
+                /* Scrambling titles: the longest line fits the width, so the type size never jumps */
+                var widest = 0;
+                lines.forEach(function (line) { widest = Math.max(widest, widthAt100(title, line)); });
+                if (!widest) { return; }
+                var size = 92 * available / widest; /* headroom for the wider scramble characters */
+                if (exact()) { size = Math.min(size, parseFloat(getComputedStyle(title).fontSize)); }
+                title.style.fontSize = Math.floor(size * 100) / 100 + 'px';
+                return;
+            }
+            /* With the Adobe fonts on a laptop/desktop, CSS uses the exact Figma size instead */
+            if (small || exact()) { return; }
             title.style.fontSize = '100px';
             var width = span.getBoundingClientRect().width;
             if (width > 0) {
@@ -44,6 +68,80 @@
             }
         });
     };
+
+    /* ---------- Hero title scramble ---------- */
+    /* Rebuilds the "Sydney Jordan" scramble video in live type: each title holds, then a wave of
+       random grey characters sweeps left to right and settles into the next title. */
+    var scrambleTitle = document.querySelector('.hero__title.js-scramble');
+    if (scrambleTitle) {
+        var scrambleSpan = scrambleTitle.querySelector('.js-fit-text');
+        var nameText = scrambleSpan.textContent.trim();
+        var words = (scrambleTitle.getAttribute('data-words') || '').split(/\r?\n/)
+            .map(function (w) { return w.trim(); }).filter(Boolean);
+        var upper = function (t) { return getComputedStyle(scrambleTitle).textTransform === 'uppercase' ? t.toUpperCase() : t; };
+        var sequence = [nameText].concat(words).map(upper);
+        scrambleTitle._scrambleLines = sequence;
+        if (words.length) {
+            /* Screen readers and search engines get the plain name */
+            scrambleTitle.setAttribute('aria-label', nameText);
+            scrambleSpan.setAttribute('aria-hidden', 'true');
+        }
+        if (words.length && !reduceMotion) {
+            var nameHold = (parseFloat(scrambleTitle.getAttribute('data-name-hold')) || 3.9) * 1000;
+            var hold = (parseFloat(scrambleTitle.getAttribute('data-hold')) || 1.2) * 1000;
+            var CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&@%/#';
+            var randomChar = function () { return CHARS.charAt(Math.floor(Math.random() * CHARS.length)); };
+            var esc = function (c) { return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c; };
+            var index = 0, phase = 'hold', phaseStart = 0, holdFor = 2200, last = 0;
+            var from = '', to = '', slots = [];
+            var startScramble = function (now) {
+                from = sequence[index];
+                index = (index + 1) % sequence.length;
+                to = sequence[index];
+                slots = [];
+                for (var i = 0; i < Math.max(from.length, to.length); i++) {
+                    /* Timing measured from the video: a ~1s wave that resolves left to right */
+                    slots.push({ start: i * 35, end: 300 + i * 45, ch: randomChar(), next: 0 });
+                }
+                phase = 'scramble';
+                phaseStart = now;
+            };
+            var render = function (now) {
+                var t = now - phaseStart, html = '', done = true;
+                slots.forEach(function (s, i) {
+                    if (t < s.start) { html += esc(from.charAt(i)); done = false; }
+                    else if (t < s.end) {
+                        if (now >= s.next) { s.ch = randomChar(); s.next = now + 45 + Math.random() * 40; }
+                        html += '<span class="hero__dud">' + esc(s.ch) + '</span>';
+                        done = false;
+                    } else { html += esc(to.charAt(i)); }
+                });
+                scrambleSpan.innerHTML = html;
+                return done;
+            };
+            var heroVisible = true;
+            if ('IntersectionObserver' in window) {
+                new IntersectionObserver(function (entries) { heroVisible = entries[0].isIntersecting; })
+                    .observe(scrambleTitle);
+            }
+            var tick = function (now) {
+                /* After a hidden tab or a long pause, pick up where it left off */
+                if (last && now - last > 400) { phaseStart += now - last; }
+                last = now;
+                if (!phaseStart) { phaseStart = now; }
+                if (phase === 'hold') {
+                    if (heroVisible && now - phaseStart >= holdFor) { startScramble(now); }
+                } else if (render(now)) {
+                    scrambleSpan.textContent = to;
+                    phase = 'hold';
+                    phaseStart = now;
+                    holdFor = index === 0 ? nameHold : hold;
+                }
+                requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+        }
+    }
     if (fitEls.length) {
         fit();
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }
@@ -136,6 +234,70 @@
     window.addEventListener('resize', function () {
         clearTimeout(layoutTimer);
         layoutTimer = setTimeout(fitLayout, 100);
+    });
+
+    /* ---------- Rotating image ring on project pages ---------- */
+    /* Turns slowly clockwise. Drag an image around the ring to spin it at your own speed
+       (or backwards); let go and it glides, then eases back to the slow turn. */
+    document.querySelectorAll('.orbit').forEach(function (orbit) {
+        var ring = orbit.querySelector('.orbit__ring');
+        if (!ring) { return; }
+        var BASE = reduceMotion ? 0 : 6;          /* degrees per second: one turn a minute */
+        var spin = 0, velocity = BASE, dragging = false, lastAngle = 0, lastTime = 0, prev = 0;
+        var visible = true;
+        var angleOf = function (e) {
+            var r = ring.getBoundingClientRect();
+            return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
+        };
+        var diff = function (a, b) { var d = a - b; while (d > 180) { d -= 360; } while (d < -180) { d += 360; } return d; };
+        orbit.querySelectorAll('.orbit__item').forEach(function (img) {
+            img.setAttribute('draggable', 'false');
+            img.addEventListener('pointerdown', function (e) {
+                if (e.button !== 0) { return; }
+                dragging = true;
+                lastAngle = angleOf(e);
+                lastTime = performance.now();
+                velocity = 0;
+                orbit.classList.add('is-dragging');
+                try { img.setPointerCapture(e.pointerId); } catch (err) { /* older browsers */ }
+                e.preventDefault();
+            });
+            img.addEventListener('pointermove', function (e) {
+                if (!dragging) { return; }
+                var now = performance.now(), angle = angleOf(e), d = diff(angle, lastAngle);
+                spin += d;
+                var dt = Math.max(16, now - lastTime);
+                /* Smoothed speed of the drag, in degrees per second */
+                velocity = velocity * .6 + (d / dt * 1000) * .4;
+                lastAngle = angle; lastTime = now;
+                ring.style.setProperty('--spin', spin.toFixed(2) + 'deg');
+            });
+            var release = function () {
+                if (!dragging) { return; }
+                dragging = false;
+                orbit.classList.remove('is-dragging');
+                if (performance.now() - lastTime > 120) { velocity = 0; } /* held still before letting go */
+                velocity = Math.max(-720, Math.min(720, velocity));
+            };
+            img.addEventListener('pointerup', release);
+            img.addEventListener('pointercancel', release);
+            img.addEventListener('lostpointercapture', release);
+        });
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; }).observe(orbit);
+        }
+        var frame = function (now) {
+            var dt = prev ? Math.min(.05, (now - prev) / 1000) : 0;
+            prev = now;
+            if (!dragging && visible) {
+                /* Glide, easing back toward the slow base speed */
+                velocity += (BASE - velocity) * Math.min(1, dt * 1.2);
+                spin += velocity * dt;
+                ring.style.setProperty('--spin', spin.toFixed(2) + 'deg');
+            }
+            requestAnimationFrame(frame);
+        };
+        requestAnimationFrame(frame);
     });
 
     /* ---------- Video player (YouTube, Vimeo or a direct file) ---------- */
