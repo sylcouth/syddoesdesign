@@ -157,8 +157,6 @@
     var header = document.querySelector('.site-header');
     var introText = document.querySelector('.intro__text');
     var introBold = document.querySelector('.intro__title-bold');
-    var work = document.querySelector('.work');
-    var workScreen = work && work.querySelector('.stage__screen');
 
     /* A zero-height inline box sits on the text baseline: used to line up baselines */
     var marker = function (parent) {
@@ -210,20 +208,9 @@
         root.style.setProperty('--dot-inset', (first + tile) + 'px');
     };
 
-    /* Featured work: title, preview screen and the 4 buttons fit on one screen below the top bar */
+    /* The fixed top bar's height, used so links to #sections land below it */
     var fitWork = function () {
         if (header) { root.style.setProperty('--header-h', header.offsetHeight + 'px'); }
-        if (!work || !workScreen) { return; }
-        workScreen.style.height = '';
-        if (!window.matchMedia('(min-width: 901px)').matches) { return; }
-        var natural = workScreen.offsetHeight;
-        var stageTop = work.querySelector('.section-title') || workScreen;
-        var cards = work.querySelector('.cards--home');
-        var bottomEl = cards && cards.offsetHeight ? cards : workScreen;
-        var used = bottomEl.getBoundingClientRect().bottom - stageTop.getBoundingClientRect().top;
-        var available = window.innerHeight - (header ? header.offsetHeight : 0) - 24;
-        var height = natural - Math.max(0, used - available);
-        workScreen.style.height = Math.max(natural * .45, Math.min(natural, height)) + 'px';
     };
 
     var fitLayout = function () { fitDots(); fitIntro(); fitWork(); };
