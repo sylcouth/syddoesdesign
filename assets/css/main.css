@@ -348,6 +348,30 @@ img[loading] { opacity: 1; }
 .showcase__link svg { transition: transform .3s var(--ease); }
 .showcase__link:hover svg { transform: translateX(5px); }
 
+/* Homepage stage: one screen, the selected project's preview on top */
+.stage__screen {
+    position: relative;
+    aspect-ratio: 1168 / 510;
+    background: #000;
+    border: 1px solid var(--c-text);
+    overflow: hidden;
+}
+.stage__item {
+    position: absolute; inset: 0; display: block;
+    opacity: 0; visibility: hidden; z-index: 0;
+    text-decoration: none;
+    transition: opacity .45s var(--ease), visibility 0s linear .45s;
+}
+.stage__item.is-active { opacity: 1; visibility: visible; z-index: 1; transition: opacity .45s var(--ease); }
+.stage__screen > .showcase.stage__item { border: 0; aspect-ratio: auto; }
+.stage__item .showcase__media img { transition: transform .6s var(--ease); }
+.stage__item:hover .showcase__media img { transform: scale(1.02); }
+.stage__item:hover .showcase__link svg { transform: translateX(5px); }
+.stage__video { opacity: 0; transition: opacity .4s; }
+.stage__video.is-ready { opacity: 1; }
+.card__link.is-active { border-color: var(--c-accent); box-shadow: inset 0 0 0 1px var(--c-accent); }
+.card__link.is-active .card__media::after { background: rgba(0, 0, 0, .2); }
+
 .cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr));
@@ -637,7 +661,7 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
 
 .cv { padding-top: clamp(5rem, 16vw, 13.5rem); }
 .cv + .cv { padding-top: clamp(4rem, 7.5vw, 6rem); }
-.cv .section-title { margin-bottom: .2rem; font-size: clamp(3rem, 2rem + 3.4vw, 5.25rem); }
+.cv .section-title { position: relative; top: -1.25rem; /* sits 20px higher, the table stays put */ margin-bottom: .2rem; font-size: clamp(3rem, 2rem + 3.4vw, 5.25rem); }
 .cv--right .section-title { text-align: right; }
 .cv-table {
     --cv-col: 17.6rem;
@@ -652,7 +676,7 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
     min-height: 3.125rem; padding: .35rem 0;
     border-top: 1px solid var(--c-accent);
 }
-.cv-row:first-child { border-top-color: rgba(255, 255, 255, .85); }
+.cv-row:first-child { border-top-color: var(--c-accent); }
 .cv-row:last-child { border-bottom: 1px solid var(--c-accent); }
 .cv-row__title { color: var(--c-accent); font-weight: 700; }
 .cv-row__org em { font-style: italic; font-weight: 200; }

@@ -89,6 +89,7 @@
                 el.autoplay = true;
                 el.playsInline = true;
             }
+            if (!media.hasAttribute('data-original')) { media.setAttribute('data-original', media.innerHTML); }
             media.innerHTML = '';
             media.appendChild(el);
             box.classList.add('is-playing');
@@ -98,6 +99,75 @@
             }
             el.focus();
         });
+    });
+
+    /* ---------- Homepage "Featured work" stage ----------
+       Clicking a project button shows its preview on the big screen above. Clicking the same button
+       again, or the screen, opens the project page. */
+    var stopShowcase = function (box) {
+        var media = box.querySelector('.js-showcase-media');
+        if (box.classList.contains('is-playing') && media && media.hasAttribute('data-original')) {
+            media.innerHTML = media.getAttribute('data-original');
+            box.classList.remove('is-playing');
+        }
+    };
+    document.querySelectorAll('.js-stage').forEach(function (stage) {
+        var items = stage.querySelectorAll('.js-stage-item');
+        var cards = stage.querySelectorAll('.js-stage-card');
+        var visible = !('IntersectionObserver' in window);
+        var current = null;
+
+        var playPreview = function (item, on) {
+            var video = item.querySelector('.js-stage-video');
+            if (!video) { return; }
+            if (!on || reduceMotion || !visible) { video.pause(); return; }
+            if (!video.src) {
+                video.src = video.getAttribute('data-src');
+                video.addEventListener('playing', function () { video.classList.add('is-ready'); }, { once: true });
+            }
+            var p = video.play();
+            if (p && p.catch) { p.catch(function () {}); }
+        };
+
+        var show = function (index) {
+            current = String(index);
+            items.forEach(function (item) {
+                var on = item.getAttribute('data-index') === current;
+                item.classList.toggle('is-active', on);
+                if (item.tagName === 'A') {
+                    if (on) { item.removeAttribute('tabindex'); item.removeAttribute('aria-hidden'); }
+                    else { item.setAttribute('tabindex', '-1'); item.setAttribute('aria-hidden', 'true'); }
+                } else if (!on) {
+                    stopShowcase(item);
+                }
+                playPreview(item, on);
+            });
+            cards.forEach(function (card) {
+                var on = card.getAttribute('data-index') === current;
+                card.classList.toggle('is-active', on);
+                if (on) { card.setAttribute('aria-current', 'true'); } else { card.removeAttribute('aria-current'); }
+            });
+        };
+
+        cards.forEach(function (card) {
+            card.addEventListener('click', function (e) {
+                // Second click on the selected project (or opening in a new tab): follow the link
+                if (card.classList.contains('is-active') || e.metaKey || e.ctrlKey || e.shiftKey || e.button === 1) { return; }
+                e.preventDefault();
+                show(card.getAttribute('data-index'));
+            });
+        });
+
+        var first = stage.querySelector('.js-stage-item.is-active');
+        show(first ? first.getAttribute('data-index') : (items[0] ? items[0].getAttribute('data-index') : ''));
+
+        // Only play previews while the screen is on-screen
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (entries) {
+                visible = entries[0].isIntersecting;
+                items.forEach(function (item) { playPreview(item, item.getAttribute('data-index') === current); });
+            }).observe(stage.querySelector('.stage__screen'));
+        }
     });
 
     /* ---------- Card hover previews (.mp4 loops) ---------- */
