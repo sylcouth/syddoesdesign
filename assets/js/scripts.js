@@ -223,6 +223,23 @@
         layoutTimer = setTimeout(fitLayout, 100);
     });
 
+    /* ---------- No single-word last lines in the About intro ---------- */
+    /* Joins the last two words of each paragraph with a non-breaking space */
+    document.querySelectorAll('.about-hero__intro p').forEach(function (p) {
+        var walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null), node, last = null;
+        while ((node = walker.nextNode())) { if (/\S/.test(node.nodeValue)) { last = node; } }
+        if (!last) { return; }
+        var text = last.nodeValue.replace(/\s+$/, '');
+        var i = text.lastIndexOf(' ');
+        if (i > 0) {
+            last.nodeValue = text.slice(0, i) + ' ' + text.slice(i + 1) + last.nodeValue.slice(text.length);
+        } else if (i === -1 && last.previousSibling === null && last.parentNode !== p) {
+            /* The last word is alone inside a highlight: glue it to the text before the highlight */
+            var prev = last.parentNode.previousSibling;
+            if (prev && prev.nodeType === 3) { prev.nodeValue = prev.nodeValue.replace(/\s+$/, ' '); }
+        }
+    });
+
     /* ---------- Rotating image ring on project pages ---------- */
     /* Turns slowly clockwise. Drag an image around the ring to spin it at your own speed
        (or backwards); let go and it glides, then eases back to the slow turn. */
