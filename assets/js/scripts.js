@@ -24,11 +24,16 @@
 
     /* ---------- Fit the hero title to the container width ---------- */
     var fitEls = document.querySelectorAll('.js-fit-text');
+    var exact = function () {
+        return document.body.classList.contains('has-adobe-fonts') && window.matchMedia('(min-width: 1024px)').matches;
+    };
     var fit = function () {
         var small = window.matchMedia('(max-width: 640px)').matches;
         fitEls.forEach(function (span) {
             var title = span.parentElement;
             if (small) { title.style.fontSize = ''; return; } /* CSS wraps it onto two lines */
+            /* With the Adobe fonts on a laptop/desktop, CSS uses the exact Figma size instead */
+            if (exact()) { title.style.fontSize = ''; return; }
             var box = title.parentElement;
             var style = getComputedStyle(box);
             var available = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
