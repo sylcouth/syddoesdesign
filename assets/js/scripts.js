@@ -155,6 +155,33 @@
         el.textContent = new Date().getFullYear();
     });
 
+    /* ---------- Scrolling rows (marquee): repeat the content so it loops seamlessly ---------- */
+    document.querySelectorAll('.entry .marquee').forEach(function (row) {
+        if (row.querySelector('.marquee__track')) { return; }
+        var group = document.createElement('span');
+        group.className = 'marquee__group';
+        while (row.firstChild) { group.appendChild(row.firstChild); }
+        group.querySelectorAll('br').forEach(function (br) { br.remove(); });
+        var track = document.createElement('span');
+        track.className = 'marquee__track';
+        track.appendChild(group);
+        row.appendChild(track);
+        // Repeat until one half of the track is wider than the screen
+        var copies = 1;
+        while (group.offsetWidth * copies < window.innerWidth * 1.2 && copies < 12) {
+            track.appendChild(group.cloneNode(true));
+            copies++;
+        }
+        // Duplicate the whole set once, then slide by half for a seamless loop
+        Array.prototype.slice.call(track.children).forEach(function (g) {
+            var clone = g.cloneNode(true);
+            clone.setAttribute('aria-hidden', 'true');
+            track.appendChild(clone);
+        });
+        var speed = Math.max(12, Math.round(track.scrollWidth / 2 / 60));
+        track.style.setProperty('--marquee-speed', speed + 's');
+    });
+
     /* ---------- Return to top ---------- */
     document.querySelectorAll('.js-back-to-top').forEach(function (a) {
         a.addEventListener('click', function (e) {
