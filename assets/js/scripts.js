@@ -508,6 +508,29 @@
         track.style.setProperty('--marquee-speed', speed + 's');
     });
 
+    /* ---------- Image linked to an .mp4 → looping video ----------
+       In the post editor, link any image to an uploaded .mp4 / .webm / .mov
+       (File manager) and it plays as a silent looping video in the same spot,
+       with the image as its poster. */
+    document.querySelectorAll('.entry a[href]').forEach(function (a) {
+        var img = a.querySelector('img');
+        if (!img || !/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(a.getAttribute('href'))) return;
+        var v = document.createElement('video');
+        v.src = a.href;
+        v.poster = img.currentSrc || img.src;
+        v.muted = true; v.loop = true; v.playsInline = true;
+        v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
+        v.autoplay = !reduceMotion;
+        if (reduceMotion) v.controls = true;
+        v.preload = 'metadata';
+        v.className = img.className;
+        if (img.alt) v.setAttribute('aria-label', img.alt);
+        if (img.getAttribute('width')) v.setAttribute('width', img.getAttribute('width'));
+        if (img.getAttribute('height')) v.setAttribute('height', img.getAttribute('height'));
+        a.parentNode.replaceChild(v, a);
+        if (!reduceMotion) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+    });
+
     /* ---------- Return to top ---------- */
     document.querySelectorAll('.js-back-to-top').forEach(function (a) {
         a.addEventListener('click', function (e) {
