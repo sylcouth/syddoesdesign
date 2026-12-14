@@ -734,7 +734,7 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
 .contact--page .contact__inner { padding-left: calc(var(--gutter) + clamp(0rem, 8.2vw, 6.6rem)); }
 /* The whole block (heading, details, resume line) is centred on the screen; nothing moves inside it */
 @media (min-width: 901px) {
-    .contact--page .contact__inner { max-width: calc(50.75rem * .75 + 2 * var(--gutter)); padding-inline: var(--gutter); position: relative; left: -1.25rem; /* 20px left of centre */ }
+    .contact--page .contact__inner { max-width: calc(50.75rem * .75 + 2 * var(--gutter)); padding-inline: var(--gutter); position: relative; left: -1.875rem; /* 30px left of centre */ }
 }
 .contact--page .contact__pretitle, .contact--page .contact__title, .contact--page .contact__body { max-width: 50.75rem; }
 .contact--page .contact__title { font-size: clamp(4rem, 1rem + 11.4vw, 10.25rem); }
@@ -852,6 +852,8 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
     .entry--project > .columns, .entry--project > .columns + p.caption { width: var(--grid-w, auto); margin-inline: auto; }
     /* GIF grids are 20% smaller unless "Image grid size" says otherwise */
     .entry--project > .columns:has(img[src*=".gif" i]), .entry--project > .columns:has(img[src*=".gif" i]) + p.caption { width: var(--grid-w, 80%); }
+    /* Rows of GIFs sit 30% closer together */
+    .entry--project > .columns:has(img[src*=".gif" i]):has(+ .columns img[src*=".gif" i]) { margin-bottom: calc(.7 * var(--block-gap)); }
     /* 3-across rows (e.g. the Long Beach Sucks reel system) are 15% smaller */
     .entry--project > .columns:has(> :nth-child(3)), .entry--project > .columns:has(> :nth-child(3)) + p.caption { width: 85%; margin-inline: auto; }
 
@@ -875,12 +877,14 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
     .post--senior-show-reel .entry--project > * { grid-column: 1 / -1; }
     .post--senior-show-reel .entry--project > .columns { display: contents; }
     .post--senior-show-reel .entry--project > .columns > * { grid-column: auto; margin-bottom: calc(.85 * 3.6875rem); }
-    .post--senior-show-reel .entry--project > h2:first-child { grid-column: 1; grid-row: 1; align-self: end; margin: 0; padding-left: 13%; }
-    .post--senior-show-reel .entry--project > h2:first-child + p { grid-column: 1; grid-row: 2; align-self: start; margin: 0; padding-left: 13%; }
+    .post--senior-show-reel .entry--project > h2:first-child { grid-column: 1; grid-row: 1; align-self: end; margin: 0; text-align: center; }
+    .post--senior-show-reel .entry--project > h2:first-child + p { grid-column: 1; grid-row: 2; align-self: start; margin: 0; max-width: none; text-align: center; }
     .post--senior-show-reel .entry--project > h2:first-child + p + .columns > :first-child { grid-column: 2; grid-row: 1 / span 2; }
 }
 .entry--project > * + p.caption { margin-top: calc(.6rem - var(--block-gap)); margin-bottom: var(--block-gap); }
 .entry--project > p:not([class]) { margin-bottom: 1.2rem; }
+/* Body copy in projects (e.g. "Analog Process") matches the project and About intros */
+.entry--project > :is(p:not([class]), p.push-right) { font-size: clamp(1rem, .9rem + .3vw, 1.125rem); line-height: 1.2; }
 .entry--project h2 {
     color: var(--c-accent);
     font-size: clamp(2.6rem, 1.5rem + 3.6vw, 5.4rem); line-height: .95;
@@ -1058,6 +1062,7 @@ body.has-adobe-fonts { letter-spacing: 0; }
     .has-adobe-fonts .project-nav__label { font-size: 1.125rem; }
     .has-adobe-fonts .project-nav__title { font-size: 1.25rem; }
     .has-adobe-fonts .about-hero__intro { font-size: 1.125rem; }
+    .has-adobe-fonts .entry--project > :is(p:not([class]), p.push-right) { font-size: 1.125rem; }
     .has-adobe-fonts .cv-table { font-size: 1.25rem; }
     .has-adobe-fonts .resume-note { font-size: 1.5625rem; }
     .has-adobe-fonts .page--about .resume-note { font-size: 1.1719rem; } /* 25% smaller on the About page */
@@ -1066,3 +1071,11 @@ body.has-adobe-fonts { letter-spacing: 0; }
 @media (prefers-reduced-motion: reduce) {
     .marquee__track { animation: none; }
 }
+
+/* ---------- No widows ----------
+   Browsers that support it avoid a lone word on the last line; scripts.js also glues
+   the last two words of each paragraph together for browsers that don't. */
+:is(p, li, dd, figcaption, .resume-note) { text-wrap: pretty; }
+/* A page that ends with a GIF grid: the line, Next Project and footer start 50px below the last GIFs */
+main:has(.entry--project > .columns + p.caption:last-child):has(.entry--project > .columns img[src*=".gif" i]) .entry--project > p.caption:last-child { margin-bottom: 0; height: 0; overflow: visible; }
+main:has(.entry--project > .columns + p.caption:last-child):has(.entry--project > .columns img[src*=".gif" i]) .project-nav { margin-top: calc(3.125rem - .6rem); }

@@ -223,9 +223,10 @@
         layoutTimer = setTimeout(fitLayout, 100);
     });
 
-    /* ---------- No single-word last lines in the About intro ---------- */
+    /* ---------- No widows (single-word last lines) anywhere on the site ---------- */
     /* Joins the last two words of each paragraph with a non-breaking space */
-    document.querySelectorAll('.about-hero__intro p').forEach(function (p) {
+    document.querySelectorAll('.intro__text p, .about-hero__intro p, .project-hero__intro p, .entry p:not(.columns):not(.collage):not(.marquee):not(.is-center), ' +
+        '.entry li, .resume-note, .caption, .cv-row__title, .cv-row__org, .page__header p, .listing__header p, main dd, .project-row__tags').forEach(function (p) {
         var walker = document.createTreeWalker(p, NodeFilter.SHOW_TEXT, null), node, last = null;
         while ((node = walker.nextNode())) { if (/\S/.test(node.nodeValue)) { last = node; } }
         if (!last) { return; }
