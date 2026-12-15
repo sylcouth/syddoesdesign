@@ -72,9 +72,8 @@
     /* ---------- Hero title scramble ---------- */
     /* Rebuilds the "Sydney Jordan" scramble video in live type: each title holds, then a wave of
        random grey characters sweeps left to right and settles into the next title. */
-    var scrambleTitle = document.querySelector('.hero__title.js-scramble');
-    if (scrambleTitle) {
-        var scrambleSpan = scrambleTitle.querySelector('.js-fit-text');
+    var scramble = function (scrambleTitle, defaults) {
+        var scrambleSpan = scrambleTitle.querySelector('.js-fit-text') || scrambleTitle;
         var nameText = scrambleSpan.textContent.trim();
         var words = (scrambleTitle.getAttribute('data-words') || '').split(/\r?\n/)
             .map(function (w) { return w.trim(); }).filter(Boolean);
@@ -82,17 +81,17 @@
         var sequence = [nameText].concat(words).map(upper);
         scrambleTitle._scrambleLines = sequence;
         if (words.length) {
-            /* Screen readers and search engines get the plain name */
+            /* Screen readers and search engines get the plain title */
             scrambleTitle.setAttribute('aria-label', nameText);
             scrambleSpan.setAttribute('aria-hidden', 'true');
         }
         if (words.length && !reduceMotion) {
-            var nameHold = (parseFloat(scrambleTitle.getAttribute('data-name-hold')) || 3.9) * 1000;
-            var hold = (parseFloat(scrambleTitle.getAttribute('data-hold')) || 1.2) * 1000;
+            var nameHold = (parseFloat(scrambleTitle.getAttribute('data-name-hold')) || defaults.nameHold) * 1000;
+            var hold = (parseFloat(scrambleTitle.getAttribute('data-hold')) || defaults.hold) * 1000;
             var CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!?&@%/#';
             var randomChar = function () { return CHARS.charAt(Math.floor(Math.random() * CHARS.length)); };
             var esc = function (c) { return c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c; };
-            var index = 0, phase = 'hold', phaseStart = 0, holdFor = 2200, last = 0;
+            var index = 0, phase = 'hold', phaseStart = 0, holdFor = defaults.firstHold, last = 0;
             var from = '', to = '', slots = [];
             var startScramble = function (now) {
                 from = sequence[index];
@@ -119,9 +118,9 @@
                 scrambleSpan.innerHTML = html;
                 return done;
             };
-            var heroVisible = true;
+            var visible = true;
             if ('IntersectionObserver' in window) {
-                new IntersectionObserver(function (entries) { heroVisible = entries[0].isIntersecting; })
+                new IntersectionObserver(function (entries) { visible = entries[0].isIntersecting; })
                     .observe(scrambleTitle);
             }
             var tick = function (now) {
@@ -130,7 +129,7 @@
                 last = now;
                 if (!phaseStart) { phaseStart = now; }
                 if (phase === 'hold') {
-                    if (heroVisible && now - phaseStart >= holdFor) { startScramble(now); }
+                    if (visible && now - phaseStart >= holdFor) { startScramble(now); }
                 } else if (render(now)) {
                     scrambleSpan.textContent = to;
                     phase = 'hold';
@@ -141,7 +140,13 @@
             };
             requestAnimationFrame(tick);
         }
-    }
+    };
+    var heroScramble = document.querySelector('.hero__title.js-scramble');
+    if (heroScramble) { scramble(heroScramble, { nameHold: 3.9, hold: 1.2, firstHold: 2200 }); }
+    /* Projects page title: PROJECTS → WORKS → DESIGNS */
+    document.querySelectorAll('.page-title.js-scramble').forEach(function (t) {
+        scramble(t, { nameHold: 2.5, hold: 1.5, firstHold: 1800 });
+    });
     if (fitEls.length) {
         fit();
         if (document.fonts && document.fonts.ready) { document.fonts.ready.then(fit); }

@@ -218,6 +218,8 @@ html { scroll-padding-top: var(--header-h, 4rem); }
 .hero__title .js-fit-text { display: inline-block; }
 /* Scrambling hero title: always one line; characters mid-scramble are grey */
 .hero__title.js-scramble { white-space: pre !important; }
+.page-title.js-scramble { white-space: pre; overflow-wrap: normal; }
+.listing--projects .listing__header { overflow-x: clip; }
 .hero__dud { color: var(--c-muted); }
 .scroll-cue {
     position: relative; z-index: 1;
@@ -934,6 +936,9 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
 /* A lone item in a "Side by side" row keeps the same width as its neighbours above */
 .entry .columns:has(> :only-child) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .entry .columns br, .entry .collage br { display: none; }
+/* 5 or more images in one "Side by side" paragraph: a 4-across grid (e.g. the All Night video stills) */
+.entry .columns:has(> :nth-child(5)) { grid-auto-flow: row; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 640px) { .entry .columns:has(> :nth-child(5)) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
 /* ---------- Responsive ---------- */
 @media (max-width: 900px) {
