@@ -591,33 +591,54 @@
         track.style.setProperty('--marquee-speed', speed + 's');
     });
 
-    /* ---------- Image linked to an .mp4 → looping video ----------
-       In the post editor, link any image to an uploaded .mp4 / .webm / .mov
-       (File manager) and it plays as a silent looping video in the same spot,
-       with the image as its poster. */
-    document.querySelectorAll('.entry a[href]').forEach(function (a) {
-        var img = a.querySelector('img');
-        if (!img || !/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(a.getAttribute('href'))) return;
+    /* ---------- MP4s in a post → silent looping videos ----------
+       Two ways work in the post editor:
+       1. Put the .mp4 straight in an image's address (Source code view: <img src="…/clip.mp4">).
+       2. Link an image to the .mp4: the image becomes the poster shown while the video loads.
+       Paths copied from the computer (…/input/media/files/clip.mp4) are pointed at the site's own copy. */
+    var VIDEO_FILE = /\.(mp4|webm|mov|m4v)(\?|#|$)/i;
+    var siteRoot = (function () {
+        var css = document.querySelector('link[href*="assets/css/style.css"]');
+        return css ? css.href.replace(/assets\/css\/style\.css.*$/, '').replace(/\/$/, '') : '';
+    })();
+    var videoSrc = function (raw, resolved) {
+        var local = raw.match(/\/input(\/media\/.+)$/i);
+        if (local && !/^https?:/i.test(raw)) { return siteRoot + local[1].replace(/ /g, '%20'); }
+        return resolved;
+    };
+    var makeLoop = function (src, from, poster) {
         var v = document.createElement('video');
-        /* A link pasted as a path from the computer (…/input/media/files/clip.mp4) points at the site's own copy */
-        var raw = a.getAttribute('href'), local = raw.match(/\/input(\/media\/.+)$/i);
-        if (local && !/^https?:/i.test(raw)) {
-            var css = document.querySelector('link[href*="assets/css/style.css"]');
-            var root = css ? css.href.replace(/assets\/css\/style\.css.*$/, '') : '/';
-            v.src = root.replace(/\/$/, '') + local[1].replace(/ /g, '%20');
-        } else { v.src = a.href; }
-        v.poster = img.currentSrc || img.src;
+        v.src = src;
+        if (poster) { v.poster = poster; }
         v.muted = true; v.loop = true; v.playsInline = true;
         v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
         v.autoplay = !reduceMotion;
-        if (reduceMotion) v.controls = true;
+        if (reduceMotion) { v.controls = true; }
         v.preload = 'metadata';
-        v.className = img.className;
-        if (img.alt) v.setAttribute('aria-label', img.alt);
-        if (img.getAttribute('width')) v.setAttribute('width', img.getAttribute('width'));
-        if (img.getAttribute('height')) v.setAttribute('height', img.getAttribute('height'));
+        v.className = from.className;
+        if (from.alt) { v.setAttribute('aria-label', from.alt); }
+        if (from.getAttribute('width')) { v.setAttribute('width', from.getAttribute('width')); }
+        if (from.getAttribute('height')) { v.setAttribute('height', from.getAttribute('height')); }
+        return v;
+    };
+    var startLoop = function (v) { if (!reduceMotion) { var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); } } };
+    /* 1. An image whose address is a video file */
+    document.querySelectorAll('.entry img').forEach(function (img) {
+        var raw = img.getAttribute('src') || img.getAttribute('data-src') || '';
+        if (!VIDEO_FILE.test(raw)) { return; }
+        var v = makeLoop(videoSrc(raw, img.src), img, '');
+        img.removeAttribute('srcset');
+        img.parentNode.replaceChild(v, img);
+        startLoop(v);
+    });
+    /* 2. An image linked to a video file */
+    document.querySelectorAll('.entry a[href]').forEach(function (a) {
+        var img = a.querySelector('img');
+        var raw = a.getAttribute('href');
+        if (!img || !VIDEO_FILE.test(raw)) { return; }
+        var v = makeLoop(videoSrc(raw, a.href), img, img.currentSrc || img.src);
         a.parentNode.replaceChild(v, a);
-        if (!reduceMotion) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        startLoop(v);
     });
 
     /* ---------- Looping videos (e.g. the flash warning) start even where autoplay is strict ---------- */
