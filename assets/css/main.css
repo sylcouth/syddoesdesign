@@ -159,7 +159,7 @@ html { scroll-padding-top: var(--header-h, 4rem); }
 .site-nav__list a:hover::after, .site-nav__list .active > a::after { transform: scaleX(1); }
 
 .nav-toggle {
-    display: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: var(--cursor-hand);
+    display: none; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer;
 }
 .nav-toggle__bars, .nav-toggle__bars::before, .nav-toggle__bars::after {
     display: block; width: 1.625rem; height: 2px; background: currentColor; margin-inline: auto;
@@ -292,7 +292,7 @@ html { scroll-padding-top: var(--header-h, 4rem); }
 .pill {
     display: inline-flex; align-items: center; justify-content: center;
     min-width: 5.7rem; min-height: 2.05rem; padding: .3rem .9rem;
-    border: 0; border-radius: 62.4375rem; cursor: var(--cursor-hand);
+    border: 0; border-radius: 62.4375rem; cursor: pointer;
     background: var(--c-accent); color: #000;
     font-family: var(--f-body); font-weight: 700; font-stretch: 75%;
     font-size: .9rem; letter-spacing: .02em; text-transform: uppercase; text-decoration: none; white-space: nowrap;
@@ -350,7 +350,7 @@ html { scroll-padding-top: var(--header-h, 4rem); }
     position: absolute; left: 50%; top: 50%; z-index: 2;
     width: 6.0625rem; height: 6.0625rem; margin: -3.0312rem 0 0 -3.0312rem;
     display: grid; place-items: center; padding: 0 0 0 5px;
-    border: 0; border-radius: 50%; cursor: var(--cursor-hand);
+    border: 0; border-radius: 50%; cursor: pointer;
     background: rgba(110, 110, 110, .5); color: #fff;
     backdrop-filter: blur(4px);
     transition: transform .3s var(--ease), background-color .3s;
@@ -1098,15 +1098,3 @@ main:has(.entry--project > .columns + p.caption:last-child):has(.entry--project 
     .intro__title-bold, .intro__heading .btn-pill { position: relative; top: -.4375rem; }
 }
 
-/* ---------- Custom cursor ----------
-   Idle: the normal arrow. Over anything clickable: the hand from Figma ("cursor interaction"),
-   with its hotspot on the tip of the index finger. Sharp on Retina screens via image-set. */
-:root { --cursor-hand: url("../images/cursor/hand.png") 13 4, pointer; }
-@supports (cursor: image-set(url("../images/cursor/hand.png") 1x) 0 0, auto) {
-    :root { --cursor-hand: image-set(url("../images/cursor/hand.png") 1x, url("../images/cursor/hand@2x.png") 2x) 13 4, pointer; }
-}
-@supports (cursor: -webkit-image-set(url("../images/cursor/hand.png") 1x) 0 0, auto) and (not (cursor: image-set(url("../images/cursor/hand.png") 1x) 0 0, auto)) {
-    :root { --cursor-hand: -webkit-image-set(url("../images/cursor/hand.png") 1x, url("../images/cursor/hand@2x.png") 2x) 13 4, pointer; }
-}
-:is(a[href], button:not(:disabled), [role="button"], summary, label[for], select,
-    input:is([type="submit"], [type="button"], [type="checkbox"], [type="radio"])) { cursor: var(--cursor-hand); }

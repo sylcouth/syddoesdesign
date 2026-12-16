@@ -4,6 +4,48 @@
 
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    /* ---------- Keep image layouts together ----------
+       Publii's editor saves an image inserted with its image button as a <figure>. A <figure> can't sit
+       inside a paragraph, so the browser splits a "Collage" / "Side by side" / "Scrolling row" paragraph
+       apart and each image ends up on its own line. This puts the images back into their layout. */
+    var layoutOf = function (el) { var m = el.className.match(/\b(collage|columns|marquee)\b/); return m ? m[1] : ''; };
+    var mediaOnly = function (el) {
+        var clone = el.cloneNode(true);
+        clone.querySelectorAll('img, video, picture, source, br, figcaption').forEach(function (n) { n.remove(); });
+        return !clone.textContent.trim();
+    };
+    /* Belongs to the layout before it: an image figure, an empty leftover paragraph,
+       or the rest of the same layout paragraph after a split */
+    var joins = function (el, kind) {
+        if (!el) { return false; }
+        if (/^(IMG|VIDEO|PICTURE)$/.test(el.tagName)) { return true; }
+        if (el.tagName === 'A') { return !!el.querySelector('img, video') && mediaOnly(el); }
+        if (el.tagName === 'FIGURE') { return !!el.querySelector('img, video') && mediaOnly(el); }
+        if (el.tagName !== 'P') { return false; }
+        if (layoutOf(el) === kind) { return mediaOnly(el); }
+        return !el.className && !el.textContent.trim() && !el.querySelector('img, video');
+    };
+    var moveMedia = function (from, into, before) {
+        if (/^(IMG|VIDEO|PICTURE|A)$/.test(from.tagName)) { into.insertBefore(from, before || null); return; }
+        from.querySelectorAll('img, video').forEach(function (media) {
+            var unit = media;
+            if (unit.parentElement && /^(A|PICTURE)$/.test(unit.parentElement.tagName)) { unit = unit.parentElement; }
+            into.insertBefore(unit, before || null);
+        });
+    };
+    document.querySelectorAll('.entry p.collage, .entry p.columns, .entry p.marquee').forEach(function (layout) {
+        if (!layout.isConnected) { return; }
+        var kind = layoutOf(layout);
+        layout.querySelectorAll(':scope > figure').forEach(function (fig) { moveMedia(fig, layout, fig); fig.remove(); });
+        var next = layout.nextElementSibling;
+        while (joins(next, kind)) {
+            var after = next.nextElementSibling;
+            moveMedia(next, layout);
+            if (next.parentNode && next.parentNode !== layout) { next.remove(); }
+            next = after;
+        }
+    });
+
     /* ---------- Mobile navigation ---------- */
     var toggle = document.querySelector('.js-nav-toggle');
     if (toggle) {
