@@ -4,6 +4,24 @@
 
     var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+    /* ---------- Files linked from the computer ----------
+       Publii only rewrites images from a post's own folder (media/posts/<id>/). An image or link
+       pasted from Tools & Plugins > File Manager (…/input/media/files/name.png) keeps a file:///
+       path that only works on your computer; point it at the website's copy (/media/files/name.png). */
+    (function () {
+        var css = document.querySelector('link[href*="assets/css/style.css"]');
+        var root = css ? css.href.replace(/assets\/css\/style\.css.*$/, '').replace(/\/$/, '') : '';
+        var fix = function (el, attr) {
+            var raw = el.getAttribute(attr) || '';
+            var local = raw.match(/^file:.*?\/input(\/media\/.+)$/i);
+            if (!local || /^file:/i.test(location.href)) { return; }
+            el.setAttribute(attr, root + local[1].replace(/ /g, '%20'));
+            if (el.tagName === 'IMG') { el.removeAttribute('srcset'); }
+        };
+        document.querySelectorAll('img[src^="file:" i]').forEach(function (img) { fix(img, 'src'); });
+        document.querySelectorAll('a[href^="file:" i]').forEach(function (a) { fix(a, 'href'); });
+    })();
+
     /* ---------- Keep image layouts together ----------
        Publii's editor saves an image inserted with its image button as a <figure>. A <figure> can't sit
        inside a paragraph, so the browser splits a "Collage" / "Side by side" / "Scrolling row" paragraph
