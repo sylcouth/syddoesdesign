@@ -52,7 +52,7 @@
             "tags": [
             ],
             "date_published": "2026-12-11T20:57:25-08:00",
-            "date_modified": "2026-12-15T20:19:58-08:00"
+            "date_modified": "2026-12-15T20:26:14-08:00"
         },
         {
             "id": "https://syddoesdesign.com/works/senior-show-reel/",
@@ -60,14 +60,14 @@
             "title": "Senior Show Reel",
             "summary": "My Reel Portion The clips from the reel that I myself put into motion.",
             "content_html": "<h2>My Reel Portion</h2>\n<p>The clips from the reel that I myself put into motion.</p>\n<p class=\"columns\"><img src=\"https://syddoesdesign.com/media/posts/4/angel-1.gif\" alt=\"Reel clip: Angel\" width=\"531\" height=\"299\"><img loading=\"lazy\" src=\"https://syddoesdesign.com/media/posts/4/joel-1.gif\" alt=\"Reel clip: Joel\" width=\"531\" height=\"299\"></p>\n<p class=\"columns\"><img src=\"https://syddoesdesign.com/media/posts/4/jessica-1.gif\" alt=\"Reel clip: Jessica\" width=\"531\" height=\"299\"><img loading=\"lazy\" src=\"https://syddoesdesign.com/media/posts/4/megan-1.gif\" alt=\"Reel clip: Megan\" width=\"531\" height=\"299\"></p>\n<p class=\"columns\"><img src=\"https://syddoesdesign.com/media/posts/4/sydney-1.gif\" alt=\"Reel clip: SYDNEY\" width=\"531\" height=\"299\"><img loading=\"lazy\" src=\"https://syddoesdesign.com/media/posts/4/angelica-1.gif\" alt=\"Reel clip: Angelica\" width=\"531\" height=\"299\"></p>\n<p class=\"columns\"><img loading=\"lazy\" src=\"https://syddoesdesign.com/media/posts/4/alicia-1.gif\" alt=\"Reel clip: ALICIA\" width=\"531\" height=\"299\"></p>",
-            "image": "https://syddoesdesign.com/media/posts/4/cover-senior-show-reel.jpg",
+            "image": "https://syddoesdesign.com/media/posts/4/tbc-image-cover.jpg",
             "author": {
                 "name": "Sydney Jordan"
             },
             "tags": [
             ],
             "date_published": "2026-12-10T20:57:25-08:00",
-            "date_modified": "2026-12-15T20:15:52-08:00"
+            "date_modified": "2026-12-15T21:13:35-08:00"
         }
     ]
 }

@@ -389,9 +389,14 @@
         if (m) {
             return 'https://www.youtube-nocookie.com/embed/' + m[1] + '?autoplay=1&rel=0&playsinline=1';
         }
-        m = url.match(/vimeo\.com\/(?:video\/)?(\d+)(?:\/(\w+))?/i);
-        if (m) {
-            return 'https://player.vimeo.com/video/' + m[1] + '?autoplay=1' + (m[2] ? '&h=' + m[2] : '');
+        /* Any Vimeo link: vimeo.com/123, vimeo.com/123/abc (unlisted), player.vimeo.com/video/123?h=abc,
+           vimeo.com/manage/videos/123, vimeo.com/channels/x/123, or the whole embed code */
+        if (/vimeo\.com/i.test(url)) {
+            m = url.match(/vimeo\.com\/(?:[\w-]+\/)*?(?:video\/|videos\/)?(\d{5,})(?:\/([0-9a-f]{6,}))?/i);
+            if (m) {
+                var h = m[2] || (url.match(/[?&](?:amp;)?h=([0-9a-f]+)/i) || [])[1];
+                return 'https://player.vimeo.com/video/' + m[1] + '?autoplay=1' + (h ? '&h=' + h : '');
+            }
         }
         return null;
     };
@@ -594,7 +599,13 @@
         var img = a.querySelector('img');
         if (!img || !/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(a.getAttribute('href'))) return;
         var v = document.createElement('video');
-        v.src = a.href;
+        /* A link pasted as a path from the computer (…/input/media/files/clip.mp4) points at the site's own copy */
+        var raw = a.getAttribute('href'), local = raw.match(/\/input(\/media\/.+)$/i);
+        if (local && !/^https?:/i.test(raw)) {
+            var css = document.querySelector('link[href*="assets/css/style.css"]');
+            var root = css ? css.href.replace(/assets\/css\/style\.css.*$/, '') : '/';
+            v.src = root.replace(/\/$/, '') + local[1].replace(/ /g, '%20');
+        } else { v.src = a.href; }
         v.poster = img.currentSrc || img.src;
         v.muted = true; v.loop = true; v.playsInline = true;
         v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
