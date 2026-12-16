@@ -140,6 +140,13 @@
         var upper = function (t) { return getComputedStyle(scrambleTitle).textTransform === 'uppercase' ? t.toUpperCase() : t; };
         var sequence = [nameText].concat(words).map(upper);
         scrambleTitle._scrambleLines = sequence;
+        /* Optional colour for the name itself (the homepage hero shows SYDNEY JORDAN in yellow, the other words white) */
+        var nameCls = defaults.nameClass || '';
+        var paint = function (txt, isName) {
+            var h = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+            return isName && nameCls ? '<span class="' + nameCls + '">' + h + '</span>' : h;
+        };
+        if (nameCls) { scrambleSpan.innerHTML = paint(scrambleSpan.textContent, true); }
         if (words.length) {
             /* Screen readers and search engines get the plain title */
             scrambleTitle.setAttribute('aria-label', nameText);
@@ -167,13 +174,14 @@
             };
             var render = function (now) {
                 var t = now - phaseStart, html = '', done = true;
+                var fromName = from === sequence[0], toName = to === sequence[0];
                 slots.forEach(function (s, i) {
-                    if (t < s.start) { html += esc(from.charAt(i)); done = false; }
+                    if (t < s.start) { html += paint(from.charAt(i), fromName); done = false; }
                     else if (t < s.end) {
                         if (now >= s.next) { s.ch = randomChar(); s.next = now + 45 + Math.random() * 40; }
                         html += '<span class="hero__dud">' + esc(s.ch) + '</span>';
                         done = false;
-                    } else { html += esc(to.charAt(i)); }
+                    } else { html += paint(to.charAt(i), toName); }
                 });
                 scrambleSpan.innerHTML = html;
                 return done;
@@ -191,7 +199,7 @@
                 if (phase === 'hold') {
                     if (visible && now - phaseStart >= holdFor) { startScramble(now); }
                 } else if (render(now)) {
-                    scrambleSpan.textContent = to;
+                    scrambleSpan.innerHTML = paint(to, index === 0);
                     phase = 'hold';
                     phaseStart = now;
                     holdFor = index === 0 ? nameHold : hold;
@@ -202,7 +210,7 @@
         }
     };
     var heroScramble = document.querySelector('.hero__title.js-scramble');
-    if (heroScramble) { scramble(heroScramble, { nameHold: 3.9, hold: 1.2, firstHold: 2200 }); }
+    if (heroScramble) { scramble(heroScramble, { nameHold: 3.9, hold: 1.2, firstHold: 2200, nameClass: 'hero__name' }); }
     /* Projects page title: PROJECTS → WORKS → DESIGNS */
     document.querySelectorAll('.page-title.js-scramble').forEach(function (t) {
         scramble(t, { nameHold: 2.5, hold: 1.5, firstHold: 1800 });
@@ -706,6 +714,34 @@
         if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; return; }
         var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); }
     });
+
+    /* ---------- Titles that write in from left to right as they scroll into view ----------
+       About: "Work experience" and "Sponsored projects". Homepage: the "Contact me" title. */
+    var revealTitles = document.querySelectorAll('.cv .section-title, .contact:not(.contact--page) .contact__title');
+    if (revealTitles.length && !reduceMotion && 'IntersectionObserver' in window) {
+        var revealSeen = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                if (!e.isIntersecting) { return; }
+                e.target.classList.add('is-revealed');
+                revealSeen.unobserve(e.target);
+            });
+        }, { threshold: 0.5 });
+        revealTitles.forEach(function (title) {
+            var text = title.textContent;
+            if (!text.trim()) { return; }
+            title.setAttribute('aria-label', text.trim());
+            var n = 0;
+            /* Letters are grouped by word so long titles still wrap between words on phones */
+            title.innerHTML = text.trim().split(/\s+/).map(function (word) {
+                return '<span class="reveal__word" aria-hidden="true">' + word.split('').map(function (c) {
+                    var h = c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c;
+                    return '<span class="reveal__ch" style="--i:' + (n++) + '">' + h + '</span>';
+                }).join('') + '</span>';
+            }).join(' ');
+            title.classList.add('js-reveal');
+            revealSeen.observe(title);
+        });
+    }
 
     /* ---------- Return to top ---------- */
     document.querySelectorAll('.js-back-to-top').forEach(function (a) {

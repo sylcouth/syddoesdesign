@@ -221,6 +221,7 @@ html { scroll-padding-top: var(--header-h, 4rem); }
 .page-title.js-scramble { white-space: pre; overflow-wrap: normal; }
 .listing--projects .listing__header { overflow-x: clip; }
 .hero__dud { color: var(--c-muted); }
+.hero__name { color: var(--c-accent); }
 .scroll-cue {
     position: relative; z-index: 1;
     display: flex; flex-direction: column; align-items: center; gap: .35rem;
@@ -1113,3 +1114,30 @@ main:has(.entry--project > .columns + p.caption:last-child):has(.entry--project 
 }
 .entry--project > p:not([class]):has(> video:only-child) { max-width: none; margin-bottom: var(--block-gap); }
 .entry--project > p:not([class]) > video:only-child { display: block; width: 100%; height: auto; }
+
+/* ---------- Motion ---------- */
+/* Hero: the name is yellow, the words it scrambles into stay white (set in scripts.js) */
+
+/* About photo: the yellow card and the photo drift apart a little on hover */
+.about-photo__back, .about-photo img { transition: transform .45s var(--ease); }
+.about-photo:hover .about-photo__back { transform: rotate(-4.3deg) translate(-2.5%, -1.5%); }
+.about-photo:hover img { transform: rotate(2.4deg) translate(2%, 1.5%); }
+
+/* Projects page: each project card lifts a little on hover */
+.project-row__link { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
+.project-row__link:hover { transform: translateY(-.5rem) scale(1.01); box-shadow: 0 .9rem 2rem rgba(0, 0, 0, .6); }
+
+/* Titles writing in from left to right: each letter slides in from the left, out of a blur */
+.reveal__word { display: inline-block; white-space: nowrap; }
+.js-reveal .reveal__ch {
+    display: inline-block;
+    opacity: 0; transform: translateX(-.45em); filter: blur(6px);
+    transition: opacity .5s var(--ease), transform .6s var(--ease), filter .6s var(--ease);
+    transition-delay: calc(var(--i) * 45ms);
+}
+.js-reveal.is-revealed .reveal__ch { opacity: 1; transform: none; filter: none; }
+
+@media (prefers-reduced-motion: reduce) {
+    .about-photo__back, .about-photo img, .project-row__link { transition: none; }
+    .project-row__link:hover { transform: none; }
+}
