@@ -613,31 +613,55 @@
         el.textContent = new Date().getFullYear();
     });
 
-    /* ---------- Scrolling rows (marquee): repeat the content so it loops seamlessly ---------- */
+    /* ---------- Scrolling rows (marquee): repeat the content so it loops seamlessly ----------
+       The images load straight away (lazy loading would leave the copies off-screen blank), and the
+       copies are counted only once the real images have loaded, so the row never runs out and leaves a gap. */
     document.querySelectorAll('.entry .marquee').forEach(function (row) {
         if (row.querySelector('.marquee__track')) { return; }
         var group = document.createElement('span');
         group.className = 'marquee__group';
         while (row.firstChild) { group.appendChild(row.firstChild); }
         group.querySelectorAll('br').forEach(function (br) { br.remove(); });
+        group.querySelectorAll('img').forEach(function (img) {
+            img.loading = 'eager';
+            img.decoding = 'sync';
+            /* The real picture decides the shape, not the width/height typed into the post */
+            img.removeAttribute('width'); img.removeAttribute('height');
+        });
         var track = document.createElement('span');
         track.className = 'marquee__track';
         track.appendChild(group);
         row.appendChild(track);
-        // Repeat until one half of the track is wider than the screen
-        var copies = 1;
-        while (group.offsetWidth * copies < window.innerWidth * 1.2 && copies < 12) {
-            track.appendChild(group.cloneNode(true));
-            copies++;
-        }
-        // Duplicate the whole set once, then slide by half for a seamless loop
-        Array.prototype.slice.call(track.children).forEach(function (g) {
-            var clone = g.cloneNode(true);
-            clone.setAttribute('aria-hidden', 'true');
-            track.appendChild(clone);
+        var lastWidth = 0;
+        var fill = function () {
+            var w = group.offsetWidth;
+            if (!w) { return; }
+            if (Math.abs(w - lastWidth) < 2 && track.children.length > 1 && lastWidth) { return; }
+            lastWidth = w;
+            while (track.children.length > 1) { track.removeChild(track.lastChild); }
+            /* Repeat until one half of the track is wider than the screen, then duplicate that half */
+            var copies = 1;
+            while (w * copies < window.innerWidth * 1.2 && copies < 40) {
+                track.appendChild(group.cloneNode(true));
+                copies++;
+            }
+            Array.prototype.slice.call(track.children).forEach(function (g) {
+                var clone = g.cloneNode(true);
+                clone.setAttribute('aria-hidden', 'true');
+                track.appendChild(clone);
+            });
+            var speed = Math.max(12, Math.round(track.scrollWidth / 2 / 60));
+            track.style.setProperty('--marquee-speed', speed + 's');
+        };
+        fill();
+        group.querySelectorAll('img').forEach(function (img) {
+            if (!img.complete) { img.addEventListener('load', function () { lastWidth = 0; fill(); }); }
         });
-        var speed = Math.max(12, Math.round(track.scrollWidth / 2 / 60));
-        track.style.setProperty('--marquee-speed', speed + 's');
+        var marqueeTimer;
+        window.addEventListener('resize', function () {
+            clearTimeout(marqueeTimer);
+            marqueeTimer = setTimeout(function () { lastWidth = 0; fill(); }, 200);
+        });
     });
 
     /* ---------- MP4s in a post → silent looping videos ----------
