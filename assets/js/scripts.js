@@ -609,6 +609,13 @@
         if (!reduceMotion) { var pr = v.play(); if (pr && pr.catch) pr.catch(function () {}); }
     });
 
+    /* ---------- Looping videos (e.g. the flash warning) start even where autoplay is strict ---------- */
+    document.querySelectorAll('.project-warning video').forEach(function (v) {
+        v.muted = true;
+        if (reduceMotion) { v.removeAttribute('autoplay'); v.pause(); v.controls = true; return; }
+        var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); }
+    });
+
     /* ---------- Return to top ---------- */
     document.querySelectorAll('.js-back-to-top').forEach(function (a) {
         a.addEventListener('click', function (e) {
