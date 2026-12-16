@@ -505,7 +505,30 @@
     });
 
     /* ---------- Card hover previews (.mp4 loops) ---------- */
-    if (!reduceMotion && window.matchMedia('(hover: hover)').matches) {
+    /* "Play by themselves": every preview loops silently while its card is on screen */
+    var loadPreview = function (video) {
+        if (!video.src) {
+            video.src = video.getAttribute('data-src');
+            video.addEventListener('playing', function () { video.classList.add('is-ready'); }, { once: true });
+        }
+        var p = video.play();
+        if (p && p.catch) { p.catch(function () {}); }
+    };
+    var autoPreviews = document.body.classList.contains('previews-always') && !reduceMotion && 'IntersectionObserver' in window;
+    if (autoPreviews) {
+        var seen = new IntersectionObserver(function (entries) {
+            entries.forEach(function (e) {
+                var video = e.target.querySelector('.js-card-preview');
+                if (!video) { return; }
+                if (e.isIntersecting) { video.preload = 'auto'; loadPreview(video); } else { video.pause(); }
+            });
+        }, { threshold: .35 });
+        document.querySelectorAll('.js-card').forEach(function (card) {
+            var video = card.querySelector('.js-card-preview');
+            if (video) { video.muted = true; seen.observe(card); }
+        });
+    }
+    if (!autoPreviews && !reduceMotion && window.matchMedia('(hover: hover)').matches) {
         document.querySelectorAll('.js-card').forEach(function (card) {
             var video = card.querySelector('.js-card-preview');
             if (!video) { return; }
