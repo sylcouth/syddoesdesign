@@ -647,22 +647,33 @@
         if (local && !/^https?:/i.test(raw)) { return siteRoot + local[1].replace(/ /g, '%20'); }
         return resolved;
     };
+    /* Looping clips only download once they're about a screen away, and pause while off screen */
+    var nearby = 'IntersectionObserver' in window ? new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+            var v = e.target;
+            if (e.isIntersecting) {
+                if (v.dataset.src) { v.src = v.dataset.src; v.removeAttribute('data-src'); }
+                v.preload = 'auto';
+                if (!reduceMotion) { var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); } }
+            } else if (!v.paused) { v.pause(); }
+        });
+    }, { rootMargin: '100% 0px' }) : null;
     var makeLoop = function (src, from, poster) {
         var v = document.createElement('video');
-        v.src = src;
+        if (nearby) { v.dataset.src = src; } else { v.src = src; }
         if (poster) { v.poster = poster; }
         v.muted = true; v.loop = true; v.playsInline = true;
         v.setAttribute('muted', ''); v.setAttribute('playsinline', '');
-        v.autoplay = !reduceMotion;
+        v.autoplay = !reduceMotion && !nearby;
         if (reduceMotion) { v.controls = true; }
-        v.preload = 'metadata';
+        v.preload = nearby ? 'none' : 'metadata';
         v.className = from.className;
         if (from.alt) { v.setAttribute('aria-label', from.alt); }
         if (from.getAttribute('width')) { v.setAttribute('width', from.getAttribute('width')); }
         if (from.getAttribute('height')) { v.setAttribute('height', from.getAttribute('height')); }
         return v;
     };
-    var startLoop = function (v) { if (!reduceMotion) { var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); } } };
+    var startLoop = function (v) { if (nearby) { nearby.observe(v); return; } if (!reduceMotion) { var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); } } };
     /* 1. An image whose address is a video file */
     document.querySelectorAll('.entry img').forEach(function (img) {
         var raw = img.getAttribute('src') || img.getAttribute('data-src') || '';
@@ -679,6 +690,13 @@
         if (!img || !VIDEO_FILE.test(raw)) { return; }
         var v = makeLoop(videoSrc(raw, a.href), img, img.currentSrc || img.src);
         a.parentNode.replaceChild(v, a);
+        startLoop(v);
+    });
+
+    /* 3. Clips the theme already turned into videos when the page was built */
+    document.querySelectorAll('.entry video[data-loop]').forEach(function (v) {
+        v.muted = true;
+        if (reduceMotion) { v.controls = true; return; }
         startLoop(v);
     });
 

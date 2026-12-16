@@ -655,11 +655,13 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
 .project-video--image img { width: 100%; border: 1px solid var(--c-text); }
 
 .project-nav {
-    display: flex; justify-content: flex-end;
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1.5rem;
     margin-top: clamp(4rem, 9vw, 7rem);
     padding-top: 1.5rem;
     border-top: 1px solid rgba(255, 255, 255, .6);
 }
+/* "All Projects" on the left, "Next Project" on the right */
+.project-nav__item { margin-left: auto; }
 .project-nav__item { display: flex; flex-direction: column; gap: .15rem; text-decoration: none; }
 .project-nav__label { font-size: 1.125rem; font-weight: 200; font-stretch: 100%; }
 .project-nav__title {
@@ -934,6 +936,8 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
 }
 .entry .columns > *, .entry .columns img, .entry .columns video, .entry .columns iframe { width: 100%; margin: 0; border: 1px solid var(--c-border); }
 .entry .columns a img { border: 0; }
+/* Long Beach Sucks laptop mockups: no frame around the images */
+.post--long-beach-sucks .entry--project > .columns:has(> :nth-child(2):last-child):not(:has(img[src*=".gif" i])) :is(*, img, video) { border: 0; }
 /* A lone item in a "Side by side" row keeps the same width as its neighbours above */
 .entry .columns:has(> :only-child) { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .entry .columns br, .entry .collage br { display: none; }
@@ -1022,7 +1026,7 @@ body.has-adobe-fonts { letter-spacing: 0; }
 .has-adobe-fonts :is(.showcase__link, .project-row__cta, .card__title) { font-weight: 400; }
 .has-adobe-fonts :is(.contact__pretitle, .contact__value) { font-weight: 400; }
 .has-adobe-fonts .contact__label { font-weight: 700; }                      /* Goodland Bold */
-.has-adobe-fonts .project-row__title { font-weight: 900; }                  /* Goodland UltraBold */
+.has-adobe-fonts .project-row__title { font-weight: 700; }                  /* Goodland Bold */
 .has-adobe-fonts .project-row__tags { font-weight: 400; }
 .has-adobe-fonts :is(.project-details dt, .project-nav__label) { font-weight: 200; } /* Goodland ExtraLight */
 .has-adobe-fonts .project-details dd { font-weight: 500; }
@@ -1099,3 +1103,13 @@ main:has(.entry--project > .columns + p.caption:last-child):has(.entry--project 
     .intro__title-bold, .intro__heading .btn-pill { position: relative; top: -.4375rem; }
 }
 
+
+/* ---------- 20 Motion GIFs (Figma 187:37) ----------
+   The showcase video runs the full content width; one combined "All gifs together" video
+   (a paragraph holding only that clip) also runs full width, with its caption underneath. */
+@media (min-width: 641px) {
+    .post--20-motion-gifs .project-video > *, .post--20-motion-gifs .project-video.project-video--image > img { width: 100%; }
+    .post--20-motion-gifs .project-video { margin-bottom: 16rem; }
+}
+.entry--project > p:not([class]):has(> video:only-child) { max-width: none; margin-bottom: var(--block-gap); }
+.entry--project > p:not([class]) > video:only-child { display: block; width: 100%; height: auto; }

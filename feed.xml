@@ -3,7 +3,7 @@
     <title>Sydney Jordan</title>
     <link href="https://syddoesdesign.com/feed.xml" rel="self" />
     <link href="https://syddoesdesign.com" />
-    <updated>2026-12-15T23:29:42-08:00</updated>
+    <updated>2026-12-15T23:51:35-08:00</updated>
     <author>
         <name>Sydney Jordan</name>
     </author>
@@ -16,28 +16,20 @@
         </author>
         <link href="https://syddoesdesign.com/works/20-motion-gifs/"/>
         <id>https://syddoesdesign.com/works/20-motion-gifs/</id>
-        <media:content url="https://syddoesdesign.com/media/posts/1/cover-20-motion-gifs.jpg" medium="image" />
+        <media:content url="https://syddoesdesign.com/media/posts/1/gif-cover-image.jpg" medium="image" />
 
         <updated>2026-12-13T20:57:25-08:00</updated>
             <summary type="html">
                 <![CDATA[
-                        <img src="https://syddoesdesign.com/media/posts/1/cover-20-motion-gifs.jpg" alt="20 Motion GIFs" />
-                    All gifs
+                        <img src="https://syddoesdesign.com/media/posts/1/gif-cover-image.jpg" alt="20 Motion GIFs" />
+                    All Gifs Together All gifs
                 ]]>
             </summary>
         <content type="html">
             <![CDATA[
-                    <p><img src="https://syddoesdesign.com/media/posts/1/cover-20-motion-gifs.jpg" class="type:primaryImage" alt="20 Motion GIFs" /></p>
-                <p class="columns"><img src="https://syddoesdesign.com/media/posts/1/line-movement-gif-1.gif" alt="line movement GIF" width="456" height="337"><img loading="lazy" src="https://syddoesdesign.com/media/posts/1/bouncy-text-gif-1.gif" alt="bouncy text GIF" width="456" height="337"></p>
-<p class="columns"><img src="https://syddoesdesign.com/media/posts/1/2-ball-yin-yang-type-beat-gif-1.gif" alt="2 Ball Yin Yang Type Beat GIF" width="456" height="337"><img loading="lazy" src="https://syddoesdesign.com/media/posts/1/audio-visualizer-gif-1.gif" alt="audio visualizer GIF" width="456" height="337"></p>
-<p class="columns"><img src="https://syddoesdesign.com/media/posts/1/jackpot-gif-1.gif" alt="JACKPOT GIF" width="456" height="337"><img loading="lazy" src="https://syddoesdesign.com/media/posts/1/the-future-of-design-is-in-motion-gif-1.gif" alt="The future of design is in motion GIF" width="456" height="337"></p>
-<p class="columns"><img src="https://syddoesdesign.com/media/posts/1/cig-smoke-gif-1.gif" alt="cig smoke GIF" width="456" height="337"><img loading="lazy" src="https://syddoesdesign.com/media/posts/1/blocky-geometric-gif-1.gif" alt="blocky geometric GIF" width="456" height="337"></p>
-<p class="columns"><img src="https://syddoesdesign.com/media/posts/1/spooky-door-gif-1.gif" alt="spooky door GIF" width="456" height="337"><img loading="lazy" src="https://syddoesdesign.com/media/posts/1/kinetic-type-gif-1.gif" alt="Kinetic Type GIF" width="456" height="337"></p>
-<p class="columns"><img src="https://syddoesdesign.com/media/posts/1/circly-ball-gif-1.gif" alt="circly ball GIF" width="456" height="337"><img loading="lazy" src="https://syddoesdesign.com/media/posts/1/butterfly-gif-1.gif" alt="butterfly GIF" width="456" height="337"></p>
-<p class="columns"><img src="https://syddoesdesign.com/media/posts/1/look-gif-1.gif" alt="look GIF" width="456" height="337"><img loading="lazy" src="https://syddoesdesign.com/media/posts/1/push-text-gif-1.gif" alt="push text GIF" width="456" height="337"></p>
-<p class="columns"><img src="https://syddoesdesign.com/media/posts/1/rave-type-gif-1.gif" alt="rave type GIF" width="456" height="337"><img loading="lazy" src="https://syddoesdesign.com/media/posts/1/glitchy-gif-updated-1.gif" alt="glitchy GIF" width="456" height="337"></p>
-<p class="columns"><img src="https://syddoesdesign.com/media/posts/1/eyeball-original-gif-updated-1.gif" alt="eyeball original GIF" width="456" height="337"><img loading="lazy" src="https://syddoesdesign.com/media/posts/1/shape-morph-gif-1.gif" alt="Shape morph GIF" width="456" height="337"></p>
-<p class="columns"><img src="https://syddoesdesign.com/media/posts/1/water-droplet-gif-1.gif" alt="water droplet GIF" width="456" height="337"><img loading="lazy" src="https://syddoesdesign.com/media/posts/1/personal-spinny-logo-gif-1.gif" alt="personal spinny logo GIF" width="456" height="337"></p>
+                    <p><img src="https://syddoesdesign.com/media/posts/1/gif-cover-image.jpg" class="type:primaryImage" alt="20 Motion GIFs" /></p>
+                <p><img loading="lazy" src="file:///Users/sjord/Documents/Publii/sites/sydney-jordan/input/media/files/FINAL_gifTogetherVideo.mp4" alt="All gifs together" width="1171" height="716" data-is-external-image="true"></p>
+<p class="caption">All Gifs Together</p>
 <p class="caption caption--right">All gifs</p>
             ]]>
         </content>
