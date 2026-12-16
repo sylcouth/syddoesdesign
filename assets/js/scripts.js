@@ -715,9 +715,12 @@
         var pr = v.play(); if (pr && pr.catch) { pr.catch(function () {}); }
     });
 
-    /* ---------- Titles that write in from left to right as they scroll into view ----------
-       About: "Work experience" and "Sponsored projects". Homepage: the "Contact me" title. */
-    var revealTitles = document.querySelectorAll('.cv .section-title, .contact:not(.contact--page) .contact__title');
+    /* ---------- Titles that animate in when scrolled to (timings measured from Sydney's reference videos) ----------
+       About: "Work experience" / "Sponsored projects": each word slides in from the right out of a blur,
+       the second word following ~0.3s later and settling slowly.
+       Homepage: "connects" rises into place, fading and sharpening, without crossing anything below it.
+       Homepage: "Contact me" fades in from a blur over 2 seconds. */
+    var revealTitles = document.querySelectorAll('.cv .section-title, .contact:not(.contact--page) .contact__title, .intro__title-bold');
     if (revealTitles.length && !reduceMotion && 'IntersectionObserver' in window) {
         var revealSeen = new IntersectionObserver(function (entries) {
             entries.forEach(function (e) {
@@ -725,20 +728,29 @@
                 e.target.classList.add('is-revealed');
                 revealSeen.unobserve(e.target);
             });
-        }, { threshold: 0.5 });
+        }, { threshold: 0.6 });
+        var escHtml = function (t) { return t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); };
         revealTitles.forEach(function (title) {
-            var text = title.textContent;
-            if (!text.trim()) { return; }
-            title.setAttribute('aria-label', text.trim());
-            var n = 0;
-            /* Letters are grouped by word so long titles still wrap between words on phones */
-            title.innerHTML = text.trim().split(/\s+/).map(function (word) {
-                return '<span class="reveal__word" aria-hidden="true">' + word.split('').map(function (c) {
-                    var h = c === '&' ? '&amp;' : c === '<' ? '&lt;' : c === '>' ? '&gt;' : c;
-                    return '<span class="reveal__ch" style="--i:' + (n++) + '">' + h + '</span>';
-                }).join('') + '</span>';
-            }).join(' ');
-            title.classList.add('js-reveal');
+            var text = title.textContent.trim();
+            if (!text) { return; }
+            if (title.classList.contains('contact__title')) {
+                title.classList.add('js-fade');
+            } else if (title.classList.contains('intro__title-bold')) {
+                /* Only the words move; the invisible marker the intro uses for alignment stays put */
+                var rise = document.createElement('span');
+                rise.className = 'rise__in';
+                Array.prototype.slice.call(title.childNodes).forEach(function (node) {
+                    if (node.nodeType === 3) { rise.appendChild(node); }
+                });
+                title.insertBefore(rise, title.firstChild);
+                title.classList.add('js-rise');
+            } else {
+                title.setAttribute('aria-label', text);
+                title.innerHTML = text.split(/\s+/).map(function (word, i) {
+                    return '<span class="reveal__word" aria-hidden="true" style="--i:' + i + '">' + escHtml(word) + '</span>';
+                }).join(' ');
+                title.classList.add('js-words');
+            }
             revealSeen.observe(title);
         });
     }

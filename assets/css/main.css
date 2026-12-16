@@ -1127,15 +1127,32 @@ main:has(.entry--project > .columns + p.caption:last-child):has(.entry--project 
 .project-row__link { transition: transform .35s var(--ease), box-shadow .35s var(--ease); }
 .project-row__link:hover { transform: translateY(-.5rem) scale(1.01); box-shadow: 0 .9rem 2rem rgba(0, 0, 0, .6); }
 
-/* Titles writing in from left to right: each letter slides in from the left, out of a blur */
+/* "Work experience" / "Sponsored projects": words slide in from the right out of a blur (from the reference video:
+   first word ~0.6s, each next word starts 0.3s later and glides in over ~1.7s) */
 .reveal__word { display: inline-block; white-space: nowrap; }
-.js-reveal .reveal__ch {
-    display: inline-block;
-    opacity: 0; transform: translateX(-.45em); filter: blur(6px);
-    transition: opacity .5s var(--ease), transform .6s var(--ease), filter .6s var(--ease);
-    transition-delay: calc(var(--i) * 45ms);
+.js-words .reveal__word { opacity: 0; transform: translateX(.7em); filter: blur(8px); }
+.js-words .reveal__word + .reveal__word { transform: translateX(.5em); }
+.js-words.is-revealed .reveal__word {
+    opacity: 1; transform: none; filter: none;
+    transition: opacity .6s cubic-bezier(.16, 1, .3, 1), transform .6s cubic-bezier(.16, 1, .3, 1), filter .5s ease-out;
 }
-.js-reveal.is-revealed .reveal__ch { opacity: 1; transform: none; filter: none; }
+.js-words.is-revealed .reveal__word + .reveal__word {
+    transition-duration: 1.7s, 1.7s, 1.2s;
+    transition-delay: calc(var(--i) * .3s);
+}
+
+/* "connects": rises into place while fading in and sharpening, over ~2s with a long soft finish.
+   It is clipped along its own bottom edge, so it never passes over the button or text below it. */
+.js-rise { display: block; clip-path: inset(-40% -15% -.06em -15%); }
+.js-rise .rise__in { display: inline-block; opacity: 0; transform: translateY(.8em); filter: blur(10px); }
+.js-rise.is-revealed .rise__in {
+    opacity: 1; transform: none; filter: none;
+    transition: opacity 1.9s cubic-bezier(.16, 1, .3, 1), transform 2.5s cubic-bezier(.16, 1, .3, 1), filter 1.6s ease-out;
+}
+
+/* "Contact me": fades from a blur and low opacity to clear over 2 seconds */
+.js-fade { opacity: .15; filter: blur(14px); transition: opacity 2s ease-out, filter 2s ease-out; }
+.js-fade.is-revealed { opacity: 1; filter: none; }
 
 @media (prefers-reduced-motion: reduce) {
     .about-photo__back, .about-photo img, .project-row__link { transition: none; }
