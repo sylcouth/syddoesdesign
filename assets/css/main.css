@@ -609,15 +609,16 @@ figcaption { margin-top: .6rem; font-size: .95rem; font-style: italic; font-weig
 .orbit__item {
     position: absolute; left: 50%; top: 50%;
     width: 12.125rem; height: 8.9375rem; margin: -4.4688rem 0 0 -6.0625rem;
-    object-fit: cover; border-radius: 3px; background: #111;
+    object-fit: cover; border-radius: 3px;
     transform: rotate(var(--a)) translate(var(--orbit-r)) rotate(calc(-1 * var(--a))) scale(var(--pop));
     pointer-events: auto; cursor: grab;
     -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
     touch-action: pan-y;
-    transition: --pop .35s var(--ease), box-shadow .35s var(--ease);
+    transition: --pop .35s var(--ease), filter .35s var(--ease);
 }
 @property --pop { syntax: '<number>'; inherits: false; initial-value: 1; }
-.orbit__item:hover { --pop: 1.12; z-index: 2; box-shadow: 0 .75rem 2rem rgba(0, 0, 0, .6); }
+/* The shadow follows the image's shape, so see-through PNGs stay see-through */
+.orbit__item:hover { --pop: 1.12; z-index: 2; filter: drop-shadow(0 .75rem 1rem rgba(0, 0, 0, .6)); }
 .orbit.is-dragging .orbit__item { cursor: grabbing; }
 /* Even spacing: the images are spread at equal angles around the whole ring,
    starting from the far left point. --n is how many images there are. */
