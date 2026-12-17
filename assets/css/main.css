@@ -1170,8 +1170,8 @@ main:has(.entry--project > .columns + p.caption:last-child):has(.entry--project 
 @media (max-width: 640px) {
     /* Projects page: 15px more space between a title and its tags than on desktop */
     .project-row__tags { top: calc(-.9375rem + 15px); }
-    /* Projects page: titles 2px higher (the tags stay where they are) */
-    .project-row__title { position: relative; top: -2px; }
+    /* Projects page: titles 7px higher (the tags stay where they are) */
+    .project-row__title { position: relative; top: -7px; }
     /* Footer: "Return to top" sits in one line with the name and year, as on desktop */
     .site-footer__inner { grid-template-columns: 1fr auto 1fr; gap: .75rem; }
     .back-to-top { grid-column: auto; grid-row: auto; margin-bottom: 0; }
