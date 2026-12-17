@@ -351,20 +351,27 @@
     document.querySelectorAll('.orbit').forEach(function (orbit) {
         var ring = orbit.querySelector('.orbit__ring');
         if (!ring) { return; }
+        /* A mirrored copy of the ring for phones and tablets (hidden on wider screens by CSS):
+           it sits on the left edge and turns the other way, images kept upright. */
+        var mirror = ring.cloneNode(true);
+        mirror.classList.add('orbit__ring--mirror');
+        orbit.appendChild(mirror);
         var BASE = reduceMotion ? 0 : 6;          /* degrees per second: one turn a minute */
         var spin = 0, velocity = BASE, dragging = false, lastAngle = 0, lastTime = 0, prev = 0;
         var visible = true;
-        var angleOf = function (e) {
-            var r = ring.getBoundingClientRect();
+        var angleOf = function (e, el) {
+            var r = (el || ring).getBoundingClientRect();
             return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI;
         };
         var diff = function (a, b) { var d = a - b; while (d > 180) { d -= 360; } while (d < -180) { d += 360; } return d; };
+        var setSpin = function () { orbit.style.setProperty('--spin', spin.toFixed(2) + 'deg'); };
         orbit.querySelectorAll('.orbit__item').forEach(function (img) {
+            var own = img.parentNode, sign = own === mirror ? -1 : 1;
             img.setAttribute('draggable', 'false');
             img.addEventListener('pointerdown', function (e) {
                 if (e.button !== 0) { return; }
                 dragging = true;
-                lastAngle = angleOf(e);
+                lastAngle = angleOf(e, own);
                 lastTime = performance.now();
                 velocity = 0;
                 orbit.classList.add('is-dragging');
@@ -373,13 +380,13 @@
             });
             img.addEventListener('pointermove', function (e) {
                 if (!dragging) { return; }
-                var now = performance.now(), angle = angleOf(e), d = diff(angle, lastAngle);
+                var now = performance.now(), angle = angleOf(e, own), d = sign * diff(angle, lastAngle);
                 spin += d;
                 var dt = Math.max(16, now - lastTime);
                 /* Smoothed speed of the drag, in degrees per second */
                 velocity = velocity * .6 + (d / dt * 1000) * .4;
                 lastAngle = angle; lastTime = now;
-                ring.style.setProperty('--spin', spin.toFixed(2) + 'deg');
+                setSpin();
             });
             var release = function () {
                 if (!dragging) { return; }
@@ -402,7 +409,7 @@
                 /* Glide, easing back toward the slow base speed */
                 velocity += (BASE - velocity) * Math.min(1, dt * 1.2);
                 spin += velocity * dt;
-                ring.style.setProperty('--spin', spin.toFixed(2) + 'deg');
+                setSpin();
             }
             requestAnimationFrame(frame);
         };
