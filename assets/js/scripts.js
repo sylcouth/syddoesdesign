@@ -351,11 +351,31 @@
     document.querySelectorAll('.orbit').forEach(function (orbit) {
         var ring = orbit.querySelector('.orbit__ring');
         if (!ring) { return; }
-        /* A mirrored copy of the ring for phones and tablets (hidden on wider screens by CSS):
-           it sits on the left edge and turns the other way, images kept upright. */
-        var mirror = ring.cloneNode(true);
-        mirror.classList.add('orbit__ring--mirror');
-        orbit.appendChild(mirror);
+        /* Phones and tablets show the images as one horizontal line that scrolls by on a loop
+           (hidden on wider screens by CSS). Two identical halves make the loop seamless. */
+        var ringImgs = [].slice.call(ring.querySelectorAll('.orbit__item'));
+        if (ringImgs.length) {
+            var strip = document.createElement('div'), track = document.createElement('div'), half = [];
+            strip.className = 'orbit__strip';
+            track.className = 'orbit__track';
+            var reps = Math.max(1, Math.ceil(8 / ringImgs.length));   /* enough images to fill a tablet */
+            for (var r = 0; r < reps; r++) {
+                ringImgs.forEach(function (img) {
+                    var chip = document.createElement('img');
+                    chip.className = 'orbit__chip';
+                    chip.src = img.getAttribute('src');
+                    chip.alt = '';
+                    chip.loading = 'lazy';
+                    chip.draggable = false;
+                    half.push(chip);
+                });
+            }
+            half.forEach(function (chip) { track.appendChild(chip); });
+            half.forEach(function (chip) { track.appendChild(chip.cloneNode(true)); });
+            track.style.setProperty('--strip-dur', (half.length * 3.5) + 's');
+            strip.appendChild(track);
+            orbit.appendChild(strip);
+        }
         var BASE = reduceMotion ? 0 : 6;          /* degrees per second: one turn a minute */
         var spin = 0, velocity = BASE, dragging = false, lastAngle = 0, lastTime = 0, prev = 0;
         var visible = true;
@@ -366,7 +386,7 @@
         var diff = function (a, b) { var d = a - b; while (d > 180) { d -= 360; } while (d < -180) { d += 360; } return d; };
         var setSpin = function () { orbit.style.setProperty('--spin', spin.toFixed(2) + 'deg'); };
         orbit.querySelectorAll('.orbit__item').forEach(function (img) {
-            var own = img.parentNode, sign = own === mirror ? -1 : 1;
+            var own = img.parentNode, sign = 1;
             img.setAttribute('draggable', 'false');
             img.addEventListener('pointerdown', function (e) {
                 if (e.button !== 0) { return; }

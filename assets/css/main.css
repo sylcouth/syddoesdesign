@@ -1179,20 +1179,30 @@ main:has(.entry--project > .columns + p.caption:last-child):has(.entry--project 
     .site-footer__inner > span:empty { display: block; }
 }
 
-/* Mirrored copy of the image ring (added by scripts.js); only shown on phones and tablets */
-.orbit__ring--mirror { display: none; }
+/* Phones and tablets: the image ring becomes one horizontal line of images that scrolls by
+   on a loop (the line is built by scripts.js). Wider screens keep the ring. */
+.orbit__strip { display: none; }
 @media (max-width: 900px) {
     /* Long Beach Sucks: a row of 3 stays 3 side by side */
     .post--long-beach-sucks .entry .columns:has(> :nth-child(3):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    /* Image ring 15% smaller, with a mirrored copy on the left edge: two rings facing each other */
-    /* --orbit-off: how far each ring's centre sits past the screen edge, so the two rings never touch */
-    .orbit {
-        --orbit-r: 9.0313rem; --orbit-off: max(1.5rem, calc(var(--orbit-r) + 4.15rem - 50vw));
-        margin-right: calc(-1 * var(--orbit-r) - var(--gutter) - var(--orbit-off));
+    .orbit:has(.orbit__strip) { width: auto; height: auto; margin: 2.5rem calc(-1 * var(--gutter)) 0; }
+    .orbit:has(.orbit__strip) .orbit__ring { display: none; }
+    .orbit__strip { display: block; position: relative; overflow: hidden; pointer-events: auto; padding-block: .5rem; }
+    .orbit__strip::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px solid var(--c-text); }
+    .orbit__track { position: relative; display: flex; width: max-content; animation: orbit-strip var(--strip-dur, 30s) linear infinite; }
+    .orbit__chip {
+        flex: none; width: 8rem; height: 5.875rem; margin-right: 1.25rem;
+        object-fit: cover; border-radius: 3px;
+        -webkit-user-select: none; user-select: none; -webkit-user-drag: none;
     }
-    .orbit__item { width: 6.8rem; height: 4.9938rem; margin: -2.4969rem 0 0 -3.4rem; }
-    .orbit__ring--mirror { display: block; left: calc(-100vw - 2 * var(--orbit-off)); right: calc(100vw + 2 * var(--orbit-off)); }
-    .orbit__ring--mirror .orbit__item { --a: calc(-1 * var(--i, 0) * 360deg / var(--n) - var(--spin, 0deg)); }
+}
+@keyframes orbit-strip { to { transform: translateX(-50%); } }
+@media (max-width: 900px) and (prefers-reduced-motion: reduce) {
+    /* No auto-scroll: swipe the line instead */
+    .orbit__strip { overflow-x: auto; }
+    .orbit__track { animation: none; }
+}
+@media (max-width: 900px) {
     /* About: photo 20% smaller and centred */
     .about-photo { max-width: 20.8rem; width: 68%; margin-inline: auto; }
 }
